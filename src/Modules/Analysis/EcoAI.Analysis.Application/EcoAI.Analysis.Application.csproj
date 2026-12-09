@@ -1,0 +1,9 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+
+
+  <ItemGroup>
+    <ProjectReference Include="..\EcoAI.Analysis.Domain\EcoAI.Analysis.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
