@@ -1,5 +1,5 @@
 using EcoAI.Infrastructure;
-using EcoAI.Knowledge.Infrastrucre;
+using EcoAI.Knowledge.Infrastructure;
 using EcoAI.Analysis.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);

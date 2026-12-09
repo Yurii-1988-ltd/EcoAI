@@ -10,8 +10,8 @@ var database = postgres.AddDatabase("ecoai");
 
 // Qdrant
 var qdrant = builder.AddContainer("qdrant", "qdrant/qdrant")
-    .WithHttpEndpoint(port: 6333, targetPort: 6333, name: "http")
-    .WithEndpoint(port: 6334, targetPort: 6334, name: "grpc")
+    .WithHttpEndpoint(port: 16333, targetPort: 6333, name: "http")
+    .WithEndpoint(port: 16334, targetPort: 6334, name: "grpc")
     .WithVolume("qdrant-data", "/qdrant/storage")
     .WithLifetime(ContainerLifetime.Persistent);
 
