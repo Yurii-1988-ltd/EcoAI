@@ -6,6 +6,7 @@
 		<ProjectReference Include="..\Modules\Knowledge\EcoAI.Knowledge.Application\EcoAI.Knowledge.Application.csproj" />
 		<ProjectReference Include="..\Modules\Analysis\EcoAI.Analysis.Application\EcoAI.Analysis.Application.csproj" />
 		<ProjectReference Include="..\Modules\Analysis\EcoAI.Analysis.Infrastructure\EcoAI.Analysis.Infrastructure.csproj" />
+		<ProjectReference Include="..\Modules\Knowledge\EcoAI.Knowledge.Contracts\EcoAI.Knowledge.Contracts.csproj" />
 		<ProjectReference Include="..\Modules\Knowledge\EcoAI.Knowledge.Infrastructure\EcoAI.Knowledge.Infrastrucre\EcoAI.Knowledge.Infrastrucre.csproj" />
 	</ItemGroup>
 

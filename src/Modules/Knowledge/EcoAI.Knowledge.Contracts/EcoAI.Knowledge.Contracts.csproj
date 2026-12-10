@@ -1,8 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-
-  
   <ItemGroup>
-    <Folder Include="DTOs\" />
+    <ProjectReference Include="..\EcoAI.Knowledge.Domain\EcoAI.Knowledge.Domain.csproj" />
   </ItemGroup>
-
 </Project>

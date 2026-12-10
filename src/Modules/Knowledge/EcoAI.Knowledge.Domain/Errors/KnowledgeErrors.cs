@@ -32,4 +32,26 @@ public static class KnowledgeErrors
                 "Knowledge.Document.InvalidEffectivePeriod",
                 "The document effective end date cannot be earlier than its start date.");
     }
+    public static class Sources
+    {
+        public static readonly Error InvalidName =
+            Error.Validation("KnowledgeSource.InvalidName",
+                "Source name is required.");
+
+        public static readonly Error InvalidUrl =
+            Error.Validation("KnowledgeSource.InvalidUrl",
+                "Source URL must be a valid HTTP or HTTPS URL.");
+
+        public static readonly Error InvalidType =
+            Error.Validation("KnowledgeSource.InvalidType",
+                "Source type is invalid.");
+        public static readonly Error NotFound =
+    Error.NotFound(
+        "KnowledgeSource.NotFound",
+        "Knowledge source was not found.");
+        public static readonly Error InvalidId =
+            Error.Validation(
+                "KnowledgeSource.InvalidId",
+                "Source ID is invalid.");
+    }
 }

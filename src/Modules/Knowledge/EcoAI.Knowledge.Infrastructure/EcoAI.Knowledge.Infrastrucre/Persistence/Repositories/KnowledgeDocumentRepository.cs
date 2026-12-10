@@ -1,5 +1,6 @@
 ﻿
 
+using EcoAI.Knowledge.Application.Abstractions.Persistence;
 using EcoAI.Knowledge.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 

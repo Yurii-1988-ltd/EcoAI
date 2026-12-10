@@ -2,12 +2,12 @@
 
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\EcoAI.Shared\EcoAI.Shared.csproj" />
     <ProjectReference Include="..\EcoAI.Knowledge.Contracts\EcoAI.Knowledge.Contracts.csproj" />
     <ProjectReference Include="..\EcoAI.Knowledge.Domain\EcoAI.Knowledge.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Features\" />
     <Folder Include="DTOs\" />
   </ItemGroup>
 

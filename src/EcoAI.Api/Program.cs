@@ -1,4 +1,4 @@
-using EcoAI.Infrastructure;
+
 using EcoAI.Knowledge.Infrastructure;
 using EcoAI.Analysis.Infrastructure;
 
@@ -7,7 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
-builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddKnowledgeModule(builder.Configuration);
 builder.Services.AddKnowledgeInfrastructure(builder.Configuration);
 
 // Analysis

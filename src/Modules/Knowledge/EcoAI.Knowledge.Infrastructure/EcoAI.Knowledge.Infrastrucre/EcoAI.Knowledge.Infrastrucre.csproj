@@ -11,6 +11,7 @@
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" />
 	</ItemGroup>
 	<ItemGroup>
+	  <ProjectReference Include="..\..\EcoAI.Knowledge.Application\EcoAI.Knowledge.Application.csproj" />
 	  <ProjectReference Include="..\..\EcoAI.Knowledge.Domain\EcoAI.Knowledge.Domain.csproj" />
 	</ItemGroup>
 
