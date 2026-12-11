@@ -1,10 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿
 
-namespace EcoAI.Knowledge.Application.Features.GetKnowledgeSources
-{
-    internal class GetKnowledgeSourcesQuery
-    {
-    }
-}
+using EcoAI.Knowledge.Contracts.DTOs.Source;
+using EcoAI.Shared.CQRS;
+
+namespace EcoAI.Knowledge.Application.Features.GetKnowledgeSources;
+
+public record GetKnowledgeSourcesQuery : IQuery<IReadOnlyList<KnowledgeSourceResponse>>;
+

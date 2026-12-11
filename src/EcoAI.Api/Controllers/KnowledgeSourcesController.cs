@@ -2,6 +2,7 @@
 using EcoAI.Knowledge.Application.Features.CreateKnowledgeSource;
 using EcoAI.Knowledge.Application.Features.DeactivateKnowledgeSource;
 using EcoAI.Knowledge.Application.Features.GetKnowledgeSourceById;
+using EcoAI.Knowledge.Application.Features.GetKnowledgeSources;
 using EcoAI.Knowledge.Application.Features.UpdateKnowledgeSource;
 using EcoAI.Knowledge.Contracts.DTOs.Source;
 using MediatR;
@@ -13,6 +14,15 @@ namespace EcoAI.Api.Controllers;
 public sealed class KnowledgeSourcesController(
     ISender sender) : ApiController
 {
+    public async Task<ActionResult<IReadOnlyList<KnowledgeSourceResponse>>> GetAll(
+        CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(
+            new GetKnowledgeSourcesQuery(),
+            cancellationToken);
+        return HandleResult(result);
+    }
+
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<KnowledgeSourceResponse>> GetById(
         Guid id,
