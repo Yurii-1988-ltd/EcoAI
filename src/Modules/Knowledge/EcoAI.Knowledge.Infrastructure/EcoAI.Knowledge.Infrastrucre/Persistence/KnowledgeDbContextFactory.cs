@@ -1,21 +1,21 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
-
 
 namespace EcoAI.Knowledge.Infrastrucre.Persistence;
 
 internal sealed class KnowledgeDbContextFactory
- : IDesignTimeDbContextFactory<KnowledgeDbContext>
+    : IDesignTimeDbContextFactory<KnowledgeDbContext>
 {
     public KnowledgeDbContext CreateDbContext(string[] args)
     {
         var connectionString =
             Environment.GetEnvironmentVariable("ECOAI_CONNECTION_STRING")
-            ?? "Host=localhost;Port=5432;Database=ecoai;Username=postgres;Password=postgres";
+            ?? "Server=(localdb)\\MSSQLLocalDB;Database=EcoAI;Integrated Security=True;TrustServerCertificate=True;Encrypt=True";
 
         var optionsBuilder = new DbContextOptionsBuilder<KnowledgeDbContext>();
 
-        optionsBuilder.UseNpgsql(connectionString);
+        optionsBuilder.UseSqlServer(connectionString);
 
         return new KnowledgeDbContext(optionsBuilder.Options);
     }

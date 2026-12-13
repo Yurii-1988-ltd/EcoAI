@@ -31,6 +31,10 @@ public static class KnowledgeErrors
             Error.Validation(
                 "Knowledge.Document.InvalidEffectivePeriod",
                 "The document effective end date cannot be earlier than its start date.");
+        public static readonly Error InvalidExternalDocumentId =
+    Error.Validation(
+        "KnowledgeDocument.InvalidExternalDocumentId",
+        "External document ID must be greater than zero.");
     }
     public static class Sources
     {

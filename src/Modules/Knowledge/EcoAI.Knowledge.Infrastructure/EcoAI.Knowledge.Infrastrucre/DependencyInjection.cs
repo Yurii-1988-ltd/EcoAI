@@ -22,7 +22,7 @@ public static class DependencyInjection
      IConfiguration configuration)
     {
         services.AddDbContext<KnowledgeDbContext>(options =>
-            options.UseNpgsql(configuration.GetConnectionString("ecoai")));
+            options.UseSqlServer(configuration.GetConnectionString("sql")));
 
         // Repositories
         services.AddScoped<IKnowledgeDocumentRepository, KnowledgeDocumentRepository>();
@@ -50,7 +50,8 @@ public static class DependencyInjection
         services.AddScoped<IKnowledgeSourceConnectorResolver,
             KnowledgeSourceConnectorResolver>();
         services.AddTransient<ZakonRadaCatalogParser>();
-        services.AddTransient<ZakonRadaCatalogService>();
+        services.AddTransient<IZakonRadaCatalogService, ZakonRadaCatalogService>();
+
 
         return services;
     }

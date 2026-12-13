@@ -9,8 +9,11 @@ internal sealed class ZakonRadaCatalogParser
     public async IAsyncEnumerable<ZakonRadaDocumentRecord> ParseAsync(Stream stream,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        var encoding = Encoding.GetEncoding(1251);
+
         using var reader = new StreamReader(stream,
-            Encoding.UTF8,
+            encoding,
             detectEncodingFromByteOrderMarks: true,
             bufferSize: 1024,
             leaveOpen: true);

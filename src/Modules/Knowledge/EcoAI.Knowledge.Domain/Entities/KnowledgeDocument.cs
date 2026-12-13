@@ -14,6 +14,7 @@ public sealed class KnowledgeDocument : Entity
     public string? Description { get; private set; }
 
     public string Source { get; private set; } = string.Empty;
+    public int? ExternalDocumentId  { get; private set; }
 
     public string? ExternalUrl { get; private set; }
 
@@ -34,16 +35,18 @@ public sealed class KnowledgeDocument : Entity
     }
 
     private KnowledgeDocument(
-        string title,
-        string source,
-        string? description,
-        string? externalUrl,
-        DateTime? publishedAt,
-        DateTime? effectiveFrom,
-        DateTime? effectiveTo)
+     string title,
+     string source,
+     int? externalDocumentId,
+     string? description,
+     string? externalUrl,
+     DateTime? publishedAt,
+     DateTime? effectiveFrom,
+     DateTime? effectiveTo)
     {
         Title = title;
         Source = source;
+        ExternalDocumentId = externalDocumentId;
         Description = description;
         ExternalUrl = externalUrl;
         PublishedAt = publishedAt;
@@ -59,6 +62,7 @@ public sealed class KnowledgeDocument : Entity
     public static Result<KnowledgeDocument> Create(
         string title,
         string source,
+        int? externalDocumentId = null,
         string? description = null,
         string? externalUrl = null,
         DateTime? publishedAt = null,
@@ -81,6 +85,7 @@ public sealed class KnowledgeDocument : Entity
         var document = new KnowledgeDocument(
             title.Trim(),
             source.Trim(),
+            externalDocumentId,
             description?.Trim(),
             externalUrl?.Trim(),
             publishedAt,
@@ -96,6 +101,7 @@ public sealed class KnowledgeDocument : Entity
     public Result UpdateMetaData(
         string title,
         string source,
+        int? externalDocumentId = null,
         string? description = null,
         string? externalUrl = null  )
     {
@@ -105,6 +111,7 @@ public sealed class KnowledgeDocument : Entity
             return KnowledgeErrors.Documents.InvalidSource;
         Title = title.Trim();
         Source = source.Trim();
+        ExternalDocumentId = externalDocumentId;
         Description = description?.Trim();
         ExternalUrl = externalUrl?.Trim();
         return Result.Success();
@@ -120,6 +127,21 @@ public sealed class KnowledgeDocument : Entity
         }
         EffectiveFrom = effectiveFrom;
         EffectiveTo = effectiveTo;
+        return Result.Success();
+    }
+    public Result UpdateCatalogMetadata(
+    string title,
+    int externalDocumentId)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+            return KnowledgeErrors.Documents.InvalidTitle;
+
+        if (externalDocumentId <= 0)
+            return KnowledgeErrors.Documents.InvalidExternalDocumentId;
+
+        Title = title.Trim();
+        ExternalDocumentId = externalDocumentId;
+
         return Result.Success();
     }
     #endregion

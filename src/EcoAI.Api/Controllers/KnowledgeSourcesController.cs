@@ -14,6 +14,7 @@ namespace EcoAI.Api.Controllers;
 public sealed class KnowledgeSourcesController(
     ISender sender) : ApiController
 {
+    [HttpGet]
     public async Task<ActionResult<IReadOnlyList<KnowledgeSourceResponse>>> GetAll(
         CancellationToken cancellationToken)
     {

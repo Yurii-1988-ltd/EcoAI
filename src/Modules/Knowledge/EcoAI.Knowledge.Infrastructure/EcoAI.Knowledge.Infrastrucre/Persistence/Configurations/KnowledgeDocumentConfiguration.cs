@@ -1,31 +1,39 @@
 ﻿
-
 using EcoAI.Knowledge.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace EcoAI.Knowledge.Infrastrucre.Persistence.Configurations;
 
-internal sealed class KnowledgeDocumentConfiguration : IEntityTypeConfiguration<KnowledgeDocument>
+internal sealed class KnowledgeDocumentConfiguration
+    : IEntityTypeConfiguration<KnowledgeDocument>
 {
-    public void Configure(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<KnowledgeDocument> builder)
+    public void Configure(EntityTypeBuilder<KnowledgeDocument> builder)
     {
         builder.ToTable("documents");
 
         builder.HasKey(x => x.Id);
 
         builder.Property(x => x.Title)
-            .HasMaxLength(500)
-            .IsRequired();
+     .HasMaxLength(1000)
+     .IsUnicode()
+     .IsRequired();
 
         builder.Property(x => x.Description)
-            .HasMaxLength(2000);
+            .HasMaxLength(2000)
+            .IsUnicode();
 
         builder.Property(x => x.Source)
             .HasMaxLength(250)
+            .IsUnicode()
             .IsRequired();
 
+        builder.Property(x => x.ExternalDocumentId)
+            .HasColumnName("external_document_id");
+
         builder.Property(x => x.ExternalUrl)
-            .HasMaxLength(2000);
+            .HasMaxLength(2000)
+            .IsUnicode();
 
         builder.Property(x => x.PublishedAt);
 
@@ -35,6 +43,9 @@ internal sealed class KnowledgeDocumentConfiguration : IEntityTypeConfiguration<
 
         builder.Property(x => x.CreatedAtUtc)
             .IsRequired();
-    }
 
+        builder.HasIndex(x => new { x.Source, x.ExternalDocumentId })
+            .IsUnique()
+            .HasFilter("external_document_id IS NOT NULL");
+    }
 }
