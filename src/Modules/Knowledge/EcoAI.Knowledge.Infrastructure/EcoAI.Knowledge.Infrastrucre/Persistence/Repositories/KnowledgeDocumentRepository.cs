@@ -34,7 +34,7 @@ internal sealed class KnowledgeDocumentRepository(
 
     public async Task<KnowledgeDocument?> GetByExternalIdAsync(
      string source,
-     int externalDocumentId,
+     string externalDocumentId,
      CancellationToken cancellationToken = default)
     {
         return await context.Documents
@@ -47,26 +47,15 @@ internal sealed class KnowledgeDocumentRepository(
 
     public async Task<IReadOnlyList<KnowledgeDocument>> GetByExternalIdsAsync(
      string source,
-     IReadOnlyCollection<int> externalDocumentIds,
+     IReadOnlyCollection<string> externalDocumentIds,
      CancellationToken cancellationToken = default)
     {
-        var result = await context.Documents
-    .AsNoTracking()
-    .Where(x => x.Source == source &&
-                x.ExternalDocumentId.HasValue &&
-                externalDocumentIds.Contains(x.ExternalDocumentId.Value))
-    .ToListAsync(cancellationToken);
-        var totalInDatabase = await context.Documents.CountAsync(
-    cancellationToken);
-
-        var connection = context.Database.GetDbConnection();
-
-        await context.Database.OpenConnectionAsync(cancellationToken);
-
-
-        await context.Database.CloseConnectionAsync();
-
-        return result;
+        return await context.Documents
+            .AsNoTracking()
+            .Where(x => x.Source == source &&
+                        x.ExternalDocumentId != null &&
+                        externalDocumentIds.Contains(x.ExternalDocumentId))
+            .ToListAsync(cancellationToken);
     }
     public EntityState GetState(KnowledgeDocument document)
     => context.Entry(document).State;

@@ -12,18 +12,20 @@ public interface IKnowledgeDocumentRepository
     Task<KnowledgeDocument?> GetByIdAsync(
         Guid id,
         CancellationToken cancellationToken = default);
+    Task<KnowledgeDocument?> GetByExternalIdAsync(
+        string source,
+        string externalDocumentId,
+        CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<KnowledgeDocument>> GetByExternalIdsAsync(
-    string source,
-    IReadOnlyCollection<int> externalDocumentIds,
-    CancellationToken cancellationToken = default);
+        string source,
+        IReadOnlyCollection<string> externalDocumentIds,
+        CancellationToken cancellationToken = default);
 
     Task AddAsync(
         KnowledgeDocument document,
         CancellationToken cancellationToken = default);
-    Task<KnowledgeDocument?> GetByExternalIdAsync(
-    string source,
-    int externalDocumentId,
-    CancellationToken cancellationToken = default);
+
 
     void Update(KnowledgeDocument document);
 

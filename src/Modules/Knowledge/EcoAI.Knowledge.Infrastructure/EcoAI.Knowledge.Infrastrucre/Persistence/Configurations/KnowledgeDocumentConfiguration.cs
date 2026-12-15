@@ -18,6 +18,9 @@ internal sealed class KnowledgeDocumentConfiguration
      .HasMaxLength(1000)
      .IsUnicode()
      .IsRequired();
+       builder.Property(x => x.Content)
+            .IsUnicode()
+            .HasColumnType("nvarchar(max)");
 
         builder.Property(x => x.Description)
             .HasMaxLength(2000)
@@ -29,7 +32,9 @@ internal sealed class KnowledgeDocumentConfiguration
             .IsRequired();
 
         builder.Property(x => x.ExternalDocumentId)
-            .HasColumnName("external_document_id");
+            .HasColumnName("external_document_id")
+            .HasMaxLength(100)
+            .IsUnicode();
 
         builder.Property(x => x.ExternalUrl)
             .HasMaxLength(2000)

@@ -1,21 +1,32 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-
-  <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
-  </ItemGroup>
 	<ItemGroup>
-		<PackageReference Include="Microsoft.EntityFrameworkCore" />
-		<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" />
+		<!-- Microsoft Extensions -->
+		<PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" />
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
 		<PackageReference Include="Microsoft.Extensions.Http" />
+
+		<!-- Entity Framework Core -->
+		<PackageReference Include="Microsoft.EntityFrameworkCore" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+		<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+
+		<!-- Document Processing -->
 		<PackageReference Include="CsvHelper" />
+		<PackageReference Include="HtmlAgilityPack" />
+		<PackageReference Include="PdfPig" />
+		<PackageReference Include="TesseractOCR.Languages.Ukrainian" />
+		<PackageReference Include="TesseractOCR.Languages.Russian" />
+
+		<!-- OCR -->
+		<PackageReference Include="TesseractOCR" />
+		<PackageReference Include="TesseractOCR.Pdf.SkiaSharp" />
 	</ItemGroup>
+
 	<ItemGroup>
-	  <ProjectReference Include="..\..\EcoAI.Knowledge.Application\EcoAI.Knowledge.Application.csproj" />
-	  <ProjectReference Include="..\..\EcoAI.Knowledge.Domain\EcoAI.Knowledge.Domain.csproj" />
+		<ProjectReference Include="..\..\EcoAI.Knowledge.Application\EcoAI.Knowledge.Application.csproj" />
+		<ProjectReference Include="..\..\EcoAI.Knowledge.Domain\EcoAI.Knowledge.Domain.csproj" />
 	</ItemGroup>
 
 </Project>

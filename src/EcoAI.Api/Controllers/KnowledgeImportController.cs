@@ -1,4 +1,5 @@
-﻿using EcoAI.Knowledge.Application.Features.ImportZakonRadaCatalog;
+﻿using EcoAI.Knowledge.Application.Features.DownloadZakonRadaDocument;
+using EcoAI.Knowledge.Application.Features.ImportZakonRadaCatalog;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -13,6 +14,17 @@ public sealed class KnowledgeImportController(ISender sender) : ApiController
     {
         var result = await sender.Send(
             new ImportZakonRadaCatalogCommand(),
+            cancellationToken);
+
+        return HandleResult(result);
+    }
+    [HttpPost("zakon-rada/document")]
+    public async Task<ActionResult<string>> DownloadZakonRadaDocument(
+    [FromQuery] string url,
+    CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(
+            new DownloadZakonRadaDocumentCommand(url),
             cancellationToken);
 
         return HandleResult(result);

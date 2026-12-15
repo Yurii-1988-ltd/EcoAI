@@ -15,6 +15,7 @@ internal sealed class ImportZakonRadaCatalogCommandHandler(
 {
     private const int BatchSize = 500;
     private const string Source = "zakon.rada.gov.ua";
+    private const string DocumentBaseUrl = "https://zakon.rada.gov.ua/laws/show/";
 
     public async Task<Result<int>> Handle(
         ImportZakonRadaCatalogCommand request,
@@ -56,9 +57,8 @@ internal sealed class ImportZakonRadaCatalogCommandHandler(
         List<ZakonRadaDocumentRecord> batch,
         CancellationToken cancellationToken)
     {
-
         var externalIds = batch
-            .Select(x => x.DocumentId)
+            .Select(x => x.DocumentId.ToString())
             .Distinct()
             .ToList();
 
@@ -67,11 +67,10 @@ internal sealed class ImportZakonRadaCatalogCommandHandler(
                 Source,
                 externalIds,
                 cancellationToken);
- 
 
         var existingById = existingDocuments
-            .Where(x => x.ExternalDocumentId.HasValue)
-            .ToDictionary(x => x.ExternalDocumentId!.Value);
+            .Where(x => !string.IsNullOrWhiteSpace(x.ExternalDocumentId))
+            .ToDictionary(x => x.ExternalDocumentId!);
 
         var processedIds = new HashSet<int>();
         var count = 0;
@@ -81,13 +80,23 @@ internal sealed class ImportZakonRadaCatalogCommandHandler(
             if (!processedIds.Add(record.DocumentId))
                 continue;
 
-            if (existingById.TryGetValue(record.DocumentId, out var existing))
+            var externalId = record.DocumentId.ToString();
+           
+
+            var externalUrl = string.IsNullOrWhiteSpace(record.RegistrationNumber)
+                ? null
+                : $"{DocumentBaseUrl}{Uri.EscapeDataString(record.RegistrationNumber)}";
+
+            if (existingById.TryGetValue(externalId, out var existing))
             {
-                if (existing.Title != record.Title)
+               
+                if (existing.Title != record.Title ||
+                    existing.ExternalUrl != externalUrl)
                 {
                     var updateResult = existing.UpdateCatalogMetadata(
                         record.Title,
-                        record.DocumentId);
+                        externalId,
+                        externalUrl);
 
                     if (updateResult.IsFailure)
                         return updateResult.Error;
@@ -100,7 +109,8 @@ internal sealed class ImportZakonRadaCatalogCommandHandler(
                 var createResult = KnowledgeDocument.Create(
                     record.Title,
                     Source,
-                    externalDocumentId: record.DocumentId);
+                    externalDocumentId: externalId,
+                    externalUrl: externalUrl);
 
                 if (createResult.IsFailure)
                     return createResult.Error;
@@ -108,15 +118,12 @@ internal sealed class ImportZakonRadaCatalogCommandHandler(
                 await documentRepository.AddAsync(
                     createResult.Value,
                     cancellationToken);
-              
-
             }
 
             count++;
         }
-   
 
-        var savedCount = await unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return Result<int>.Success(count);
     }

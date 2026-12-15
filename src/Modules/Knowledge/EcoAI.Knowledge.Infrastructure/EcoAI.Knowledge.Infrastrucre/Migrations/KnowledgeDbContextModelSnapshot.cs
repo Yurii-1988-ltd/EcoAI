@@ -29,6 +29,10 @@ namespace EcoAI.Knowledge.Infrastrucre.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("Content")
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2");
 
@@ -43,8 +47,10 @@ namespace EcoAI.Knowledge.Infrastrucre.Migrations
                     b.Property<DateTime?>("EffectiveTo")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("ExternalDocumentId")
-                        .HasColumnType("int")
+                    b.Property<string>("ExternalDocumentId")
+                        .HasMaxLength(100)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(100)")
                         .HasColumnName("external_document_id");
 
                     b.Property<string>("ExternalUrl")

@@ -35,6 +35,11 @@ public static class KnowledgeErrors
     Error.Validation(
         "KnowledgeDocument.InvalidExternalDocumentId",
         "External document ID must be greater than zero.");
+
+        public static readonly Error EmptyDocumentContent =
+            Error.Validation(
+             "KnowledgeDocument.EmptyContent",
+             "Document content cannot be empty.");
     }
     public static class Sources
     {
