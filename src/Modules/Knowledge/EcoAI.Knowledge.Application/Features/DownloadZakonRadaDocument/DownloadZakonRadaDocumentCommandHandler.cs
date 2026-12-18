@@ -1,6 +1,6 @@
-﻿
-using EcoAI.Domain;
+﻿using EcoAI.Domain;
 using EcoAI.Knowledge.Application.Abstractions.Connectors;
+using EcoAI.Knowledge.Application.Abstractions.Persistence;
 using EcoAI.Shared.CQRS;
 
 namespace EcoAI.Knowledge.Application.Features.DownloadZakonRadaDocument;
@@ -8,7 +8,10 @@ namespace EcoAI.Knowledge.Application.Features.DownloadZakonRadaDocument;
 internal sealed class DownloadZakonRadaDocumentCommandHandler(
     IZakonRadaDocumentDownloader documentDownloader,
     IPdfTextExtractor pdfTextExtractor,
-    IOcrTextExtractor ocrTextExtractor)
+    IOcrTextExtractor ocrTextExtractor,
+    ITextNormalizer textNormalizer,
+    IKnowledgeDocumentRepository repository,
+    IKnowledgeUnitOfWork unitOfWork)
     : ICommandHandler<DownloadZakonRadaDocumentCommand, string>
 {
     public async Task<Result<string>> Handle(
@@ -32,15 +35,38 @@ internal sealed class DownloadZakonRadaDocumentCommandHandler(
             extractionMethod = "Tesseract OCR";
         }
 
-        var diagnostic =
-            $"ContentType: {result.ContentType}{Environment.NewLine}" +
-            $"FinalUrl: {result.FinalUrl}{Environment.NewLine}" +
-            $"File size: {result.Content.Length} bytes{Environment.NewLine}" +
-            $"Extraction method: {extractionMethod}{Environment.NewLine}" +
-            $"Extracted text length: {extractedText.Length} characters{Environment.NewLine}" +
-            $"Text preview:{Environment.NewLine}" +
-            extractedText[..Math.Min(extractedText.Length, 2000)];
+        extractedText = textNormalizer.Normalize(extractedText);
 
-        return Result<string>.Success(diagnostic);
+        if (string.IsNullOrWhiteSpace(extractedText))
+        {
+            return Error.Failure(
+                "KnowledgeDocument.EmptyContent",
+                "Не удалось извлечь текст из документа.");
+        }
+
+        var document = await repository.GetByExternalIdAsync(
+            request.Source,
+            request.ExternalDocumentId,
+            cancellationToken);
+
+        if (document is null)
+        {
+            return Error.NotFound(
+                "KnowledgeDocument.NotFound",
+                $"Документ {request.ExternalDocumentId} не найден.");
+        }
+
+        var updateResult = document.UpdateContent(extractedText);
+
+        if (updateResult.IsFailure)
+            return updateResult.Error;
+
+        repository.Update(document);
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        return Result<string>.Success(
+            $"Документ сохранён. Метод извлечения: {extractionMethod}. " +
+            $"Размер текста: {extractedText.Length} символов.");
     }
 }

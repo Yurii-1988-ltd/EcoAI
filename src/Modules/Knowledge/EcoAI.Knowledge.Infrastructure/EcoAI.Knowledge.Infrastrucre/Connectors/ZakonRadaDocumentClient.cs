@@ -13,17 +13,22 @@ internal sealed class ZakonRadaDocumentClient(HttpClient httpClient) : IZakonRad
             HttpCompletionOption.ResponseHeadersRead,
             cancellationToken);
 
+      
         if (!response.IsSuccessStatusCode)
         {
             var errorContent = await response.Content.ReadAsStringAsync(
                 cancellationToken);
 
             throw new HttpRequestException(
-                $"Zakon.Rada returned {(int)response.StatusCode} " +
-                $"{response.StatusCode}. " +
-                $"Content-Type: {response.Content.Headers.ContentType?.MediaType}. " +
-                $"Retry-After: {response.Headers.RetryAfter}. " +
-                $"Response: {errorContent[..Math.Min(errorContent.Length, 500)]}");
+     $"Zakon.Rada returned {(int)response.StatusCode} " +
+     $"{response.StatusCode}.{Environment.NewLine}" +
+     $"Request method: {response.RequestMessage?.Method}.{Environment.NewLine}" +
+     $"Request URL: {response.RequestMessage?.RequestUri}.{Environment.NewLine}" +
+     $"Response URL: {response.RequestMessage?.RequestUri}.{Environment.NewLine}" +
+     $"Content-Type: {response.Content.Headers.ContentType?.MediaType}.{Environment.NewLine}" +
+   //  $"Allow: {string.Join(", ", response.Headers)}.{Environment.NewLine}" +
+     $"Retry-After: {response.Headers.RetryAfter}.{Environment.NewLine}" +
+     $"Response: {errorContent[..Math.Min(errorContent.Length, 500)]}");
         }
 
         var content = await response.Content.ReadAsByteArrayAsync(

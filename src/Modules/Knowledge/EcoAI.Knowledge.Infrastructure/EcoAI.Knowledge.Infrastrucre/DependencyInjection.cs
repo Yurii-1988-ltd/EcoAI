@@ -1,5 +1,6 @@
 ﻿
 using EcoAI.Knowledge.Infrastrucre.Connectors.Ocr;
+using EcoAI.Knowledge.Infrastrucre.Connectors.Text;
 using EcoAI.Knowledge.Infrastrucre.Connectors.ZakonRada;
 using EcoAI.Knowledge.Infrastrucre.Connectors.ZakonRada.Models;
 
@@ -68,6 +69,7 @@ public static class DependencyInjection
         services.AddTransient<IZakonRadaCatalogService, ZakonRadaCatalogService>();
         services.AddTransient<IPdfTextExtractor, PdfTextExtractor>();
         services.AddScoped<IOcrTextExtractor, TesseractOcrTextExtractor>();
+        services.AddTransient<ITextNormalizer, TextNormalizer>();
 
         return services;
     }
