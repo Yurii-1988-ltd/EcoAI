@@ -1,6 +1,7 @@
 ﻿
 
 using EcoAI.Knowledge.Domain.Entities;
+using EcoAI.Shared.Pagination;
 using Microsoft.EntityFrameworkCore;
 
 namespace EcoAI.Knowledge.Application.Abstractions.Persistence;
@@ -8,6 +9,9 @@ namespace EcoAI.Knowledge.Application.Abstractions.Persistence;
 public interface IKnowledgeDocumentRepository
 {
     Guid ContextId { get; }
+    Task<PagedResult<KnowledgeDocument>> GetPagedAsync(
+    PageRequest pageRequest,
+    CancellationToken cancellationToken = default);
 
     Task<KnowledgeDocument?> GetByIdAsync(
         Guid id,

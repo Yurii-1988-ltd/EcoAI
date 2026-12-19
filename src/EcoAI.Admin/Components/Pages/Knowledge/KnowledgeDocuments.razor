@@ -1,0 +1,70 @@
+﻿@page "/knowledge/documents"
+
+@using EcoAI.Admin.Contracts
+@using MudBlazor
+@inject IKnowledgeApiClient KnowledgeApiClient
+
+<PageTitle>База знаний</PageTitle>
+
+<MudText Typo="Typo.h5" Class="mb-4">
+    Документи бази знань
+</MudText>
+
+<MudDataGrid T="KnowledgeDocumentDto"
+             ServerData="LoadServerData"
+             RowsPerPage="20"
+             LoadingProgressColor="Color.Primary"
+             Hover="true"
+             Dense="true"
+             Striped="true"
+             Bordered="true">
+
+    <Columns>
+        <PropertyColumn Property="x => x.Title" Title="Назва" />
+        <PropertyColumn Property="x => x.Source" Title="Джерело" />
+        <PropertyColumn Property="x => x.ExternalDocumentId" Title="Зовнішній ID" />
+
+        <TemplateColumn Title="Вміст">
+            <CellTemplate>
+                @if (context.Item.HasContent)
+                {
+                    <MudIcon Icon="@Icons.Material.Filled.CheckCircle"
+                             Color="Color.Success" />
+                }
+                else
+                {
+                    <MudIcon Icon="@Icons.Material.Filled.RemoveCircleOutline"
+                             Color="Color.Default" />
+                }
+            </CellTemplate>
+        </TemplateColumn>
+
+        <PropertyColumn Property="x => x.CreatedAtUtc"
+                        Title="Створено"
+                        Format="dd.MM.yyyy HH:mm" />
+    </Columns>
+
+    <PagerContent>
+        <MudDataGridPager T="KnowledgeDocumentDto"
+                          PageSizeOptions="@(new int[] { 20, 50, 100 })" />
+    </PagerContent>
+
+</MudDataGrid>
+
+@code {
+    private async Task<GridData<KnowledgeDocumentDto>> LoadServerData(
+        GridState<KnowledgeDocumentDto> state,
+        CancellationToken cancellationToken)
+    {
+        var result = await KnowledgeApiClient.GetDocumentsAsync(
+            page: state.Page + 1,
+            pageSize: state.PageSize,
+            cancellationToken: cancellationToken);
+
+        return new GridData<KnowledgeDocumentDto>
+        {
+            Items = result.Items,
+            TotalItems = result.TotalCount
+        };
+    }
+}

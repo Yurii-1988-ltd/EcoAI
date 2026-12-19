@@ -1,7 +1,214 @@
 ﻿@page "/"
 
-<PageTitle>Home</PageTitle>
+@using MudBlazor
 
-<h1>Hello, world!</h1>
+@inject IKnowledgeApiClient KnowledgeApiClient
 
-Welcome to your new app.
+<PageTitle>Головна — EcoAI</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.False">
+
+    <MudText Typo="Typo.h4" Class="mb-1">
+        Головна
+    </MudText>
+
+    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-6">
+        Інформаційно-аналітична платформа у сфері екологічної безпеки
+    </MudText>
+
+    @* Статистичні показники *@
+
+    <MudGrid Spacing="3">
+
+        <MudItem xs="12" sm="6" md="4">
+            <MudCard Outlined="true">
+                <MudCardContent>
+                    <MudText Typo="Typo.subtitle2" Color="Color.Secondary">
+                        Документи бази знань
+                    </MudText>
+
+                    <MudText Typo="Typo.h3" Class="mt-2">
+                        @(_totalDocuments?.ToString("N0") ?? "—")
+                    </MudText>
+
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                        Усього зареєстровано
+                    </MudText>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+
+        <MudItem xs="12" sm="6" md="4">
+            <MudCard Outlined="true">
+                <MudCardContent>
+                    <MudText Typo="Typo.subtitle2" Color="Color.Secondary">
+                        Джерела інформації
+                    </MudText>
+
+                    <MudText Typo="Typo.h3" Class="mt-2">
+                        @(_totalSources?.ToString("N0") ?? "—")
+                    </MudText>
+
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                        Активні джерела
+                    </MudText>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+
+        <MudItem xs="12" sm="6" md="4">
+            <MudCard Outlined="true">
+                <MudCardContent>
+                    <MudText Typo="Typo.subtitle2" Color="Color.Secondary">
+                        Стан платформи
+                    </MudText>
+
+                    @if (_isApiAvailable is null)
+                    {
+                        <MudText Typo="Typo.h5" Class="mt-3">
+                            Перевірка...
+                        </MudText>
+                    }
+                    else if (_isApiAvailable.Value)
+                    {
+                        <MudText Typo="Typo.h5" Color="Color.Success" Class="mt-3">
+                            Активна
+                        </MudText>
+                    }
+                    else
+                    {
+                        <MudText Typo="Typo.h5" Color="Color.Error" Class="mt-3">
+                            Недоступна
+                        </MudText>
+                    }
+
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                        API EcoAI
+                    </MudText>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+
+    </MudGrid>
+
+    @* Основні розділи *@
+
+    <MudText Typo="Typo.h5" Class="mt-8 mb-4">
+        Основні розділи
+    </MudText>
+
+    <MudGrid Spacing="3">
+
+        <MudItem xs="12" md="6">
+            <MudCard Outlined="true">
+                <MudCardContent>
+                    <MudStack Spacing="2">
+
+                        <MudIcon Icon="@Icons.Material.Filled.Storage"
+                                 Size="Size.Large"
+                                 Color="Color.Primary" />
+
+                        <MudText Typo="Typo.h6">
+                            База знань
+                        </MudText>
+
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">
+                            Реєстр нормативних, законодавчих та інших документів.
+                        </MudText>
+
+                        <MudButton Href="/knowledge/documents"
+                                   Variant="Variant.Outlined"
+                                   Color="Color.Primary">
+                            Переглянути документи
+                        </MudButton>
+
+                    </MudStack>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+
+        <MudItem xs="12" md="6">
+            <MudCard Outlined="true">
+                <MudCardContent>
+                    <MudStack Spacing="2">
+
+                        <MudIcon Icon="@Icons.Material.Filled.Language"
+                                 Size="Size.Large"
+                                 Color="Color.Primary" />
+
+                        <MudText Typo="Typo.h6">
+                            Джерела інформації
+                        </MudText>
+
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">
+                            Управління зовнішніми джерелами екологічної інформації.
+                        </MudText>
+
+                        <MudButton Href="/knowledge/sources"
+                                   Variant="Variant.Outlined"
+                                   Color="Color.Primary">
+                            Переглянути джерела
+                        </MudButton>
+
+                    </MudStack>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+
+    </MudGrid>
+
+</MudContainer>
+
+@code {
+    private int? _totalDocuments;
+    private int? _totalSources;
+    private bool? _isApiAvailable;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDocumentsAsync();
+        await LoadSourcesAsync();
+        await CheckApiAvailabilityAsync();
+    }
+
+    private async Task LoadDocumentsAsync()
+    {
+        try
+        {
+            var result = await KnowledgeApiClient.GetDocumentsAsync(
+                page: 1,
+                pageSize: 1);
+
+            _totalDocuments = result.TotalCount;
+        }
+        catch
+        {
+            _totalDocuments = null;
+        }
+    }
+
+    private async Task LoadSourcesAsync()
+    {
+        try
+        {
+            var sources = await KnowledgeApiClient.GetSourcesAsync();
+            _totalSources = sources.Count(x => x.IsActive);
+        }
+        catch
+        {
+            _totalSources = null;
+        }
+    }
+
+    private async Task CheckApiAvailabilityAsync()
+    {
+        try
+        {
+            _isApiAvailable = await KnowledgeApiClient.IsApiAvailableAsync();
+        }
+        catch
+        {
+            _isApiAvailable = false;
+        }
+    }
+}

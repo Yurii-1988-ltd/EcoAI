@@ -1,0 +1,67 @@
+﻿.eco-sidebar {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+    overflow-y: auto;
+    background: #172B45;
+    color: #FFFFFF;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 24px 20px;
+    flex-shrink: 0;
+}
+
+.eco-sidebar ::deep .sidebar-divider {
+    flex: 0 0 auto;
+    border-color: #354B64;
+    margin: 4px 16px 12px;
+}
+
+.eco-sidebar ::deep .mud-navmenu {
+    flex: 0 0 auto;
+    padding-top: 0;
+}
+
+.nav-section {
+    color: #91A4B9;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 20px 20px 8px;
+    display: block;
+}
+
+.eco-sidebar ::deep .mud-nav-link {
+    color: #D5DFEA;
+    margin: 3px 10px;
+    border-radius: 5px;
+    min-height: 42px;
+}
+
+    .eco-sidebar ::deep .mud-nav-link:hover {
+        background: #29435F;
+    }
+
+    .eco-sidebar ::deep .mud-nav-link.active {
+        background: #315F8C;
+        color: #FFFFFF;
+        font-weight: 600;
+    }
+
+    .eco-sidebar ::deep .mud-nav-link .mud-nav-link-icon {
+        color: #B8C9DA;
+    }
+
+.sidebar-footer {
+    margin-top: auto;
+    flex-shrink: 0;
+    padding: 12px 20px 16px;
+    color: #91A4B9;
+    display: flex;
+    flex-direction: column;
+}

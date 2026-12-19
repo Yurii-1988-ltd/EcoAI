@@ -2,6 +2,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\EcoAI.ServiceDefaults\EcoAI.ServiceDefaults.csproj" />
+		<ProjectReference Include="..\BuildingBlocks\EcoAI.Shared\EcoAI.Shared.csproj" />
 		<PackageReference Include="MudBlazor" />
 	</ItemGroup>
 

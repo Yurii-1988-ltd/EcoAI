@@ -1,0 +1,67 @@
+﻿@using MudBlazor
+
+<div class="eco-sidebar">
+
+    <div class="sidebar-brand">
+        <MudIcon Icon="@Icons.Material.Filled.Public"
+                 Size="Size.Large"
+                 Color="Color.Success" />
+
+        <div>
+            <MudText Typo="Typo.h6" Class="brand-title">EcoAI</MudText>
+            <MudText Typo="Typo.caption" Class="brand-subtitle">
+                Екологічна безпека України
+            </MudText>
+        </div>
+    </div>
+
+    <MudDivider Class="sidebar-divider" />
+
+    <MudNavMenu>
+
+        <MudText Typo="Typo.overline" Class="nav-section">
+            ГОЛОВНЕ
+        </MudText>
+
+        <MudNavLink Href="/"
+                   Match="NavLinkMatch.All"
+                   Icon="@Icons.Material.Filled.Dashboard">
+            Головна
+        </MudNavLink>
+
+        <MudText Typo="Typo.overline" Class="nav-section">
+            БАЗА ЗНАНЬ
+        </MudText>
+
+        <MudNavLink Href="/knowledge/documents"
+                   Icon="@Icons.Material.Filled.Description">
+            Документи
+        </MudNavLink>
+
+        <MudNavLink Href="/knowledge/sources"
+                   Icon="@Icons.Material.Filled.Public">
+            Джерела інформації
+        </MudNavLink>
+
+        <MudText Typo="Typo.overline" Class="nav-section">
+            АНАЛІТИКА
+        </MudText>
+
+        <MudNavLink Href="/analysis"
+                   Icon="@Icons.Material.Filled.Analytics">
+            Аналітика
+        </MudNavLink>
+
+    </MudNavMenu>
+
+    <div class="sidebar-footer">
+        <MudDivider Class="sidebar-divider" />
+        <MudText Typo="Typo.caption">
+            EcoAI Platform
+        </MudText>
+        <MudText Typo="Typo.caption">
+            Версія 1.0
+        </MudText>
+    </div>
+
+</div>

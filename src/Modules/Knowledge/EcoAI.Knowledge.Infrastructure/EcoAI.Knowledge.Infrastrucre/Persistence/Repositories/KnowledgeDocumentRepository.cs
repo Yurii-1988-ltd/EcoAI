@@ -1,12 +1,26 @@
-﻿using EcoAI.Knowledge.Domain.Entities;
+﻿using EcoAI.Infrastructure.Extensions;
+using EcoAI.Knowledge.Domain.Entities;
+using EcoAI.Shared.Pagination;
 
 namespace EcoAI.Knowledge.Infrastrucre.Persistence.Repositories;
 
 internal sealed class KnowledgeDocumentRepository(
     KnowledgeDbContext context)
-    : IKnowledgeDocumentRepository 
+    : IKnowledgeDocumentRepository
 {
     public Guid ContextId => context.ContextId.InstanceId;
+
+    public async Task<PagedResult<KnowledgeDocument>> GetPagedAsync(
+     PageRequest pageRequest,
+     CancellationToken cancellationToken = default)
+    {
+        return await context.Documents
+            .AsNoTracking()
+            .OrderByDescending(x => x.CreatedAtUtc)
+            .ThenBy(x => x.Id)
+            .ToPagedResultAsync(pageRequest, cancellationToken);
+    }
+
     public async Task<KnowledgeDocument?> GetByIdAsync(
         Guid id,
         CancellationToken cancellationToken = default)
@@ -59,4 +73,6 @@ internal sealed class KnowledgeDocumentRepository(
     }
     public EntityState GetState(KnowledgeDocument document)
     => context.Entry(document).State;
+
+    
 }

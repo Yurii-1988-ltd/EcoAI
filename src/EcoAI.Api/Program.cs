@@ -1,37 +1,41 @@
 
-using EcoAI.Knowledge.Infrastructure;
-using EcoAI.Knowledge.Infrastrucre.Persistence;
 using EcoAI.Analysis.Infrastructure;
+using EcoAI.Api.Common;
 using EcoAI.Api.Extensions;
-using Microsoft.EntityFrameworkCore;
+using EcoAI.Knowledge.Infrastructure;
 
-var builder = WebApplication.CreateBuilder(args);
-
-builder.Services.AddControllers();
-builder.Services.AddOpenApi();
-
-builder.Services.AddKnowledgeModule(builder.Configuration);
-
-// Analysis
-builder.Services.AddAnalysisInfrastructure(builder.Configuration);
-builder.Services.AddSwaggerDocumentation();
-
-var app = builder.Build();
-
-await using (var scope = app.Services.CreateAsyncScope())
+public partial class Program
 {
-    var dbContext = scope.ServiceProvider.GetRequiredService<KnowledgeDbContext>();
-    await dbContext.Database.MigrateAsync();
+    private static void Main(string[] args)
+    {
+        var builder = WebApplication.CreateBuilder(args);
+        builder.AddServiceDefaults();
+
+        builder.Services.AddControllers();
+        builder.Services.AddOpenApi();
+
+        builder.Services.AddKnowledgeModule(builder.Configuration);
+
+        // Analysis
+        builder.Services.AddAnalysisInfrastructure(builder.Configuration);
+        builder.Services.AddSwaggerDocumentation();
+        builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+        builder.Services.AddProblemDetails();
+        var app = builder.Build();
+
+
+        if (app.Environment.IsDevelopment())
+        {
+            app.MapOpenApi();
+        }
+        app.UseExceptionHandler();
+        app.UseSwaggerDocumentation();
+        app.UseHttpsRedirection();
+        app.UseAuthorization();
+
+        app.MapControllers();
+        app.MapDefaultEndpoints();
+
+        app.Run();
+    }
 }
-
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
-app.UseSwaggerDocumentation();
-app.UseHttpsRedirection();
-app.UseAuthorization();
-
-app.MapControllers();
-
-app.Run();
