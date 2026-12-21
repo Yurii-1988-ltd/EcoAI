@@ -12,6 +12,9 @@ public interface IKnowledgeDocumentRepository
     Task<PagedResult<KnowledgeDocument>> GetPagedAsync(
     PageRequest pageRequest,
     CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<KnowledgeDocumentClassificationCandidate>>
+    GetClassificationCandidatesAsync(
+        CancellationToken cancellationToken = default);
 
     Task<KnowledgeDocument?> GetByIdAsync(
         Guid id,
@@ -25,6 +28,10 @@ public interface IKnowledgeDocumentRepository
         string source,
         IReadOnlyCollection<string> externalDocumentIds,
         CancellationToken cancellationToken = default);
+    //Task<PagedResult<KnowledgeDocument>> GetEnvironmentalCandidatesAsync(
+    //PageRequest pageRequest,
+    //string? search,
+    //CancellationToken cancellationToken = default);
 
     Task AddAsync(
         KnowledgeDocument document,

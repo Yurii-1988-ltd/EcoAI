@@ -1,9 +1,9 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web"><PropertyGroup>  <UserSecretsId>f21833d5-26e7-4e2d-8a0b-868ac80e1a88</UserSecretsId>
+  </PropertyGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\EcoAI.ServiceDefaults\EcoAI.ServiceDefaults.csproj" />
-		<ProjectReference Include="..\Modules\AI\EcoAI.Application\EcoAI.Application.csproj" />
-		<ProjectReference Include="..\Modules\AI\EcoAI.Infrastructure\EcoAI.Infrastructure.csproj" />
+		<ProjectReference Include="..\Modules\AI\EcoAI.Agent.Infrastructure\EcoAI.Agent.Infrastructure.csproj" />
 		<ProjectReference Include="..\Modules\Knowledge\EcoAI.Knowledge.Application\EcoAI.Knowledge.Application.csproj" />
 		<ProjectReference Include="..\Modules\Analysis\EcoAI.Analysis.Application\EcoAI.Analysis.Application.csproj" />
 		<ProjectReference Include="..\Modules\Analysis\EcoAI.Analysis.Infrastructure\EcoAI.Analysis.Infrastructure.csproj" />

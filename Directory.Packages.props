@@ -16,6 +16,9 @@
     <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="10.10.0" />
     <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="10.10.0" />
     <PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.16" />
+	  <PackageVersion Include="Microsoft.Extensions.Validation" Version="10.0.16" />
+	  <PackageVersion Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.16" />
+	  <PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.16" />
 
     <!-- Application -->
     <PackageVersion Include="MediatR" Version="15.0.0" />
@@ -45,6 +48,8 @@
     <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.18.0" />
 	  <!--MudBlazor-->
 	  <PackageVersion Include="MudBlazor" Version="9.16.0" />
+	  <!-- OpenAI -->
+	  <PackageVersion Include="OpenAI" Version="2.15.0" />
   </ItemGroup>
 
 </Project>

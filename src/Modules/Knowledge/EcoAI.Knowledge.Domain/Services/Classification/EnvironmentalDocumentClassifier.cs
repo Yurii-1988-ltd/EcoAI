@@ -5,130 +5,46 @@ public static class EnvironmentalDocumentClassifier
 {
     private static readonly EnvironmentalKeyword[] Keywords =
     [
-        // Екологічна безпека
-        new("екологічн безпек", EnvironmentalCategory.EnvironmentalSafety),
-        new("безпек довкіл", EnvironmentalCategory.EnvironmentalSafety),
-        new("охорон навколишн природн середовищ", EnvironmentalCategory.EnvironmentalSafety),
-        new("охорон довкіл", EnvironmentalCategory.EnvironmentalSafety),
-        new("охорон природн середовищ", EnvironmentalCategory.EnvironmentalSafety),
-        new("забруднен довкіл", EnvironmentalCategory.EnvironmentalSafety),
+        // Якість атмосферного повітря
+        new("атмосферн повітр", EnvironmentalCategory.AirQuality),
+        new("якість атмосферного повітря", EnvironmentalCategory.AirQuality),
+        new("норматив якост атмосферн повітр", EnvironmentalCategory.AirQuality),
+        new("норматив екологічн безпек атмосферн повітр", EnvironmentalCategory.AirQuality),
+        new("граничн допустим концентраці атмосферн повітр", EnvironmentalCategory.AirQuality),
+        new("забруднен атмосферн повітр", EnvironmentalCategory.AirQuality),
+        new("забруднююч речовин атмосферн повітр", EnvironmentalCategory.AirQuality),
+        new("забруднювальн речовин атмосферн повітр", EnvironmentalCategory.AirQuality),
+        new("моніторинг атмосферн повітр", EnvironmentalCategory.AirQuality),
 
-        // ОВД та еко-процедури
-        new("оцінк вплив", EnvironmentalCategory.EnvironmentalAssessment),
-        new("стратегічн екологічн", EnvironmentalCategory.EnvironmentalAssessment),
-        new("овод", EnvironmentalCategory.EnvironmentalAssessment),
-        new("екологічн експертиз", EnvironmentalCategory.EnvironmentalAssessment),
-        new("екологічн аудит", EnvironmentalCategory.EnvironmentalAssessment),
-        new("екологічн контрол", EnvironmentalCategory.EnvironmentalAssessment),
-        new("екологічн моніторинг", EnvironmentalCategory.EnvironmentalAssessment),
-        new("екологічн стандарт", EnvironmentalCategory.EnvironmentalAssessment),
-        new("екологічн подат", EnvironmentalCategory.EnvironmentalAssessment),
-        new("сео", EnvironmentalCategory.EnvironmentalAssessment, true),
+        // Забруднення атмосферного повітря та викиди
+        new("викид забруднююч речовин", EnvironmentalCategory.AirPollution),
+        new("викид забруднювальн речовин", EnvironmentalCategory.AirPollution),
+        new("граничн допустим викид", EnvironmentalCategory.AirPollution),
+        new("стаціонарн джерел викид", EnvironmentalCategory.AirPollution),
+        new("пересувн джерел викид", EnvironmentalCategory.AirPollution),
+        new("інвентаризац викид", EnvironmentalCategory.AirPollution),
+        new("обсяг викид забруднююч речовин", EnvironmentalCategory.AirPollution),
+        new("дозвіл на викид", EnvironmentalCategory.AirPollution),
+        new("очищенн газопилов викид", EnvironmentalCategory.AirPollution),
 
-        // Повітря та клімат
-        new("атмосферн повітр", EnvironmentalCategory.AirAndClimate),
-        new("забруднен повітр", EnvironmentalCategory.AirAndClimate),
-        new("забруднююч речовин", EnvironmentalCategory.AirAndClimate),
-        new("забруднювальн речовин", EnvironmentalCategory.AirAndClimate),
-        new("забруднювач", EnvironmentalCategory.AirAndClimate),
-        new("забруднювальн", EnvironmentalCategory.AirAndClimate, true),
-        new("граничн допустим концентраці", EnvironmentalCategory.AirAndClimate),
-        new("граничн допустим викид", EnvironmentalCategory.AirAndClimate),
-        new("норматив якост атмосферн повітр", EnvironmentalCategory.AirAndClimate),
-        new("норматив екологічн безпек атмосферн повітр", EnvironmentalCategory.AirAndClimate),
-        new("викид забруднююч речовин", EnvironmentalCategory.AirAndClimate),
-        new("пересувн джерел забруднен", EnvironmentalCategory.AirAndClimate),
-        new("стаціонарн джерел забруднен", EnvironmentalCategory.AirAndClimate),
-        new("охорон атмосферн повітр", EnvironmentalCategory.AirAndClimate),
-        new("декарбонізац", EnvironmentalCategory.AirAndClimate),
-        new("вуглецев", EnvironmentalCategory.AirAndClimate),
-        new("енергоефективн", EnvironmentalCategory.AirAndClimate),
-        new("відновлюван джерел", EnvironmentalCategory.AirAndClimate),
-        new("зелен енерг", EnvironmentalCategory.AirAndClimate),
-        new("кіотськ", EnvironmentalCategory.AirAndClimate),
-        new("парников", EnvironmentalCategory.AirAndClimate),
-        new("адаптаці змін", EnvironmentalCategory.AirAndClimate),
+        // Охорона атмосферного повітря
+        new("охорон атмосферн повітр", EnvironmentalCategory.AirProtection),
+        new("захист атмосферн повітр", EnvironmentalCategory.AirProtection),
+        new("забезпеченн якост атмосферн повітр", EnvironmentalCategory.AirProtection),
+        new("регулюванн викид забруднююч речовин", EnvironmentalCategory.AirProtection),
+        new("контрол викид забруднююч речовин", EnvironmentalCategory.AirProtection),
+        new("охорон повітр від забруднен", EnvironmentalCategory.AirProtection),
 
-        // Водні ресурсиnew("водн ресурс", EnvironmentalCategory.WaterResources),
-        new("водн об'єкт", EnvironmentalCategory.WaterResources),
-        new("водн басейн", EnvironmentalCategory.WaterResources),
-        new("водн господарств", EnvironmentalCategory.WaterResources),
-        new("водн забруднен", EnvironmentalCategory.WaterResources),
-        new("охорон вод", EnvironmentalCategory.WaterResources),
-        new("раціональн використан вод", EnvironmentalCategory.WaterResources),
-        new("якост вод", EnvironmentalCategory.WaterResources),
-        new("акваторі", EnvironmentalCategory.WaterResources),
-        new("басейн річ", EnvironmentalCategory.WaterResources),
-        new("стічн вод", EnvironmentalCategory.WaterResources),
-        new("очисн споруд", EnvironmentalCategory.WaterResources),
-        new("санітарн захисн", EnvironmentalCategory.WaterResources),
-        new("морськ середовищ", EnvironmentalCategory.WaterResources),
-        new("чорн мор", EnvironmentalCategory.WaterResources),
-        new("азовськ мор", EnvironmentalCategory.WaterResources),
-
-        // Відходи та циркулярність
-        new("поводжен відход", EnvironmentalCategory.WasteManagement),
-        new("управлінн відход", EnvironmentalCategory.WasteManagement),
-        new("відход", EnvironmentalCategory.WasteManagement),
-        new("вторинн сировин", EnvironmentalCategory.WasteManagement),
-        new("рециклінг", EnvironmentalCategory.WasteManagement),
-        new("утилізац", EnvironmentalCategory.WasteManagement),
-        new("сміттєзвалищ", EnvironmentalCategory.WasteManagement),
-        new("полігон відход", EnvironmentalCategory.WasteManagement),
-        new("небезпечн відход", EnvironmentalCategory.WasteManagement),
-        new("розширен відповідальн виробник", EnvironmentalCategory.WasteManagement),
-
-        // Землі, ґрунти та надра
-        new("охорон земель", EnvironmentalCategory.LandAndSoil),
-        new("охорон ґрунт", EnvironmentalCategory.LandAndSoil),
-        new("забруднен ґрунт", EnvironmentalCategory.LandAndSoil),
-        new("деградац земель", EnvironmentalCategory.LandAndSoil),
-        new("деградац ґрунт", EnvironmentalCategory.LandAndSoil),
-        new("рекультивац земель", EnvironmentalCategory.LandAndSoil),
-        new("ерозі ґрунт", EnvironmentalCategory.LandAndSoil),
-        new("родюч земель", EnvironmentalCategory.LandAndSoil),
-        new("родюч ґрунт", EnvironmentalCategory.LandAndSoil),
-
-        new("ґрунт", EnvironmentalCategory.LandAndSoil),
-        new("грунт", EnvironmentalCategory.LandAndSoil),
-        new("деградац", EnvironmentalCategory.LandAndSoil),
-        new("рекультивац", EnvironmentalCategory.LandAndSoil),
-        new("ерозі", EnvironmentalCategory.LandAndSoil),
-        new("опустелюван", EnvironmentalCategory.LandAndSoil),
-        new("родовищ", EnvironmentalCategory.LandAndSoil),
-        new("корисн копалин", EnvironmentalCategory.LandAndSoil),
-        new("надрокористуван", EnvironmentalCategory.LandAndSoil),
-
-        // Флора, фауна та заповідна справа
-        new("червон книг", EnvironmentalCategory.Biodiversity),
-        new("смарагдов мереж", EnvironmentalCategory.Biodiversity),
-        new("натура 2000", EnvironmentalCategory.Biodiversity),
-        new("заповідник", EnvironmentalCategory.Biodiversity),
-        new("національн природн", EnvironmentalCategory.Biodiversity),
-        new("заказник", EnvironmentalCategory.Biodiversity),
-        new("памятк природ", EnvironmentalCategory.Biodiversity),
-        new("мисливськ господарств", EnvironmentalCategory.Biodiversity),
-        new("рибн господарств", EnvironmentalCategory.Biodiversity),
-        new("охорон ліс", EnvironmentalCategory.Biodiversity),
-        new("захист ліс", EnvironmentalCategory.Biodiversity),
-        new("відтворенн ліс", EnvironmentalCategory.Biodiversity),
-        new("лісовідновлен", EnvironmentalCategory.Biodiversity),
-        new("лісорозведен", EnvironmentalCategory.Biodiversity),
-        new("лісов екосистем", EnvironmentalCategory.Biodiversity),
-        new("біорізноманітт ліс", EnvironmentalCategory.Biodiversity),
-
-
-        // Хімічна, радіаційна та техногенна безпека
-        new("хімічн безпек", EnvironmentalCategory.ChemicalAndRadiationSafety),
-        new("пестицид", EnvironmentalCategory.ChemicalAndRadiationSafety),
-        new("агрохімікат", EnvironmentalCategory.ChemicalAndRadiationSafety),
-        new("радіаційн", EnvironmentalCategory.ChemicalAndRadiationSafety),
-        new("радіоактивн", EnvironmentalCategory.ChemicalAndRadiationSafety),
-        new("чорнобил", EnvironmentalCategory.ChemicalAndRadiationSafety),
-        new("ядерн безпек", EnvironmentalCategory.ChemicalAndRadiationSafety),
-        new("азб", EnvironmentalCategory.ChemicalAndRadiationSafety, true),
-        new("ртут", EnvironmentalCategory.ChemicalAndRadiationSafety),
-        new("стійк органічн", EnvironmentalCategory.ChemicalAndRadiationSafety)
+        // Клімат та парникові гази
+        new("парников газ", EnvironmentalCategory.Climate),
+        new("викид парников газ", EnvironmentalCategory.Climate),
+        new("скороченн викид парников газ", EnvironmentalCategory.Climate),
+        new("декарбонізац", EnvironmentalCategory.Climate),
+        new("змін клімат", EnvironmentalCategory.Climate),
+        new("адаптаці до змін клімат", EnvironmentalCategory.Climate),
+        new("кіотськ протокол", EnvironmentalCategory.Climate),
+        new("торгівл квот викид", EnvironmentalCategory.Climate),
+        new("систем торгівл викид", EnvironmentalCategory.Climate)
     ];
 
     public static EnvironmentalClassificationResult Classify(string? title)
@@ -139,6 +55,7 @@ public static class EnvironmentalDocumentClassifier
         }
 
         var normalizedTitle = Normalize(title);
+
         var titleWords = normalizedTitle.Split(
             ' ',
             StringSplitOptions.RemoveEmptyEntries);

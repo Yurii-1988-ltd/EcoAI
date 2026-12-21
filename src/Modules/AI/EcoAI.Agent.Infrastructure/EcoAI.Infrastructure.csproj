@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\EcoAI.Application\EcoAI.Application.csproj" />
+    <ProjectReference Include="..\EcoAI.Agent.Application\EcoAI.Agent.Application.csproj" />
   </ItemGroup>
 
 </Project>

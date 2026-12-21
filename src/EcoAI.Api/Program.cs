@@ -3,6 +3,7 @@ using EcoAI.Analysis.Infrastructure;
 using EcoAI.Api.Common;
 using EcoAI.Api.Extensions;
 using EcoAI.Knowledge.Infrastructure;
+using EcoAI.Agent.Infrastructure;
 
 public partial class Program
 {
@@ -17,7 +18,10 @@ public partial class Program
         builder.Services.AddKnowledgeModule(builder.Configuration);
 
         // Analysis
-        builder.Services.AddAnalysisInfrastructure(builder.Configuration);
+        builder.Services.AddAnalysisModule(builder.Configuration);
+
+        // Agent
+        builder.Services.AddAgentModule(builder.Configuration);
         builder.Services.AddSwaggerDocumentation();
         builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
         builder.Services.AddProblemDetails();

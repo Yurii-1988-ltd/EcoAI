@@ -2,7 +2,7 @@
 
 using Microsoft.EntityFrameworkCore;
 
-namespace EcoAI.Infrastructure.Persistence
+namespace EcoAI.Agent.Infrastructure.Persistence
 {
     internal sealed class EcoAIDbContext : DbContext
     {

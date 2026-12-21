@@ -40,14 +40,14 @@ public static class DependencyInjection
                 "EcoAI/1.0 (Knowledge Document Collector)");
         });
 
+        services.AddHttpClient<IZakonRadaDocumentDownloader, ZakonRadaDocumentClient>(
+            client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(60);
+                client.DefaultRequestHeaders.UserAgent.ParseAdd(
+                    "EcoAI/1.0 (Knowledge Document Collector)");
+            });
         services.AddHttpClient<ZakonRadaCatalogClient>(client =>
-        {
-            client.Timeout = TimeSpan.FromMinutes(2);
-            client.DefaultRequestHeaders.UserAgent.ParseAdd(
-                "EcoAI/1.0 (Knowledge Document Collector)");
-        });
-
-        services.AddHttpClient<ZakonRadaDocumentClient>(client =>
         {
             client.Timeout = TimeSpan.FromSeconds(60);
             client.DefaultRequestHeaders.UserAgent.ParseAdd(

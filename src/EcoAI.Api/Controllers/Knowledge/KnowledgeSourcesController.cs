@@ -1,16 +1,13 @@
-﻿
-using EcoAI.Knowledge.Application.Features.CreateKnowledgeSource;
+﻿using EcoAI.Knowledge.Application.Features.CreateKnowledgeSource;
 using EcoAI.Knowledge.Application.Features.DeactivateKnowledgeSource;
 using EcoAI.Knowledge.Application.Features.GetKnowledgeSourceById;
 using EcoAI.Knowledge.Application.Features.GetKnowledgeSources;
 using EcoAI.Knowledge.Application.Features.UpdateKnowledgeSource;
 using EcoAI.Knowledge.Contracts.DTOs.Source;
-using MediatR;
-using Microsoft.AspNetCore.Mvc;
 
-namespace EcoAI.Api.Controllers;
+namespace EcoAI.Api.Controllers.Knowledge;
 
-[Route("api/knowledge/sources")]
+[Route(ApiEndpoints.Knowledge.Sources)]
 public sealed class KnowledgeSourcesController(
     ISender sender) : ApiController
 {

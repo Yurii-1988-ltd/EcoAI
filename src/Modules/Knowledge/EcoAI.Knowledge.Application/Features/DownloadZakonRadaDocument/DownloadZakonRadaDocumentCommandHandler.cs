@@ -1,4 +1,5 @@
-﻿using EcoAI.Domain;
+﻿
+using EcoAI.Domain;
 using EcoAI.Knowledge.Application.Abstractions.Connectors;
 using EcoAI.Knowledge.Application.Abstractions.Persistence;
 using EcoAI.Shared.CQRS;
@@ -18,18 +19,28 @@ internal sealed class DownloadZakonRadaDocumentCommandHandler(
         DownloadZakonRadaDocumentCommand request,
         CancellationToken cancellationToken)
     {
-        var result = await documentDownloader.DownloadAsync(
+        var downloadedDocument = await documentDownloader.DownloadAsync(
             request.Url,
             cancellationToken);
 
-        var extractedText = pdfTextExtractor.Extract(result.Content);
+        if (!IsPdf(downloadedDocument.Content))
+        {
+            return Error.Failure(
+                "KnowledgeDocument.InvalidFormat",
+                $"Полученный ресурс не является PDF. " +
+                $"Content-Type: {downloadedDocument.ContentType ?? "unknown"}.");
+        }
+
+        var extractedText = pdfTextExtractor.Extract(
+            downloadedDocument.Content);
+
         var extractionMethod = "PdfPig";
 
         if (string.IsNullOrWhiteSpace(extractedText) ||
             extractedText.Length < 100)
         {
             extractedText = await ocrTextExtractor.ExtractAsync(
-                result.Content,
+                downloadedDocument.Content,
                 cancellationToken);
 
             extractionMethod = "Tesseract OCR";
@@ -41,7 +52,7 @@ internal sealed class DownloadZakonRadaDocumentCommandHandler(
         {
             return Error.Failure(
                 "KnowledgeDocument.EmptyContent",
-                "Не удалось извлечь текст из документа.");
+                "Не удалось извлечь текст из PDF-документа.");
         }
 
         var document = await repository.GetByExternalIdAsync(
@@ -61,12 +72,24 @@ internal sealed class DownloadZakonRadaDocumentCommandHandler(
         if (updateResult.IsFailure)
             return updateResult.Error;
 
-        repository.Update(document);
-
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return Result<string>.Success(
-            $"Документ сохранён. Метод извлечения: {extractionMethod}. " +
+            $"Документ сохранён. " +
+            $"Метод извлечения: {extractionMethod}. " +
             $"Размер текста: {extractedText.Length} символов.");
+    }
+
+    private static bool IsPdf(byte[] content)
+    {
+        if (content.Length < 5)
+            return false;
+
+        ReadOnlySpan<byte> header = "%PDF-"u8;
+
+        return content.AsSpan(
+                0,
+                Math.Min(content.Length, 1024))
+            .IndexOf(header) >= 0;
     }
 }

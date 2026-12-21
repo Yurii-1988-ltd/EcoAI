@@ -52,7 +52,6 @@ internal sealed class KnowledgeDocumentRepository(
      CancellationToken cancellationToken = default)
     {
         return await context.Documents
-            .AsNoTracking()
             .FirstOrDefaultAsync(
                 x => x.Source == source &&
                      x.ExternalDocumentId == externalDocumentId,
@@ -74,5 +73,16 @@ internal sealed class KnowledgeDocumentRepository(
     public EntityState GetState(KnowledgeDocument document)
     => context.Entry(document).State;
 
-    
+    public async Task<IReadOnlyList<KnowledgeDocumentClassificationCandidate>> GetClassificationCandidatesAsync(CancellationToken cancellationToken = default)
+    {
+        return await context.Documents
+            .AsNoTracking()
+            .Select(x => new KnowledgeDocumentClassificationCandidate(
+                x.Id,
+                x.Title))
+            .ToListAsync(cancellationToken);
+
+    }
+
+  
 }
