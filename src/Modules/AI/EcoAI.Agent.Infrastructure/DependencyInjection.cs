@@ -1,6 +1,7 @@
 ﻿
 using EcoAI.Agent.Application;
 using EcoAI.Agent.Application.Abstractions.Agents;
+using EcoAI.Agent.Application.Abstractions.Knowledge;
 using EcoAI.Agent.Application.Abstractions.LLM;
 using EcoAI.Agent.Infrastructure.Configuration;
 using EcoAI.Agent.Infrastructure.LLM;
@@ -63,6 +64,8 @@ public static class DependencyInjection
             });
 
             services.AddScoped<ILLMService, OpenAIService>();
+        
+
         }
         else
         {

@@ -1,10 +1,9 @@
-﻿
-using EcoAI.Domain;
+﻿using EcoAI.Domain;
 using EcoAI.Knowledge.Application.Abstractions.Persistence;
 using EcoAI.Knowledge.Domain.Errors;
 using EcoAI.Shared.CQRS;
 
-namespace EcoAI.Knowledge.Application.Features.DeactivateKnowledgeSource;
+namespace EcoAI.Knowledge.Application.Features.Sources.DeactivateKnowledgeSource;
 
 internal sealed class DeactivateKnowledgeSourceCommandHandler(IKnowledgeSourceRepository repository, IKnowledgeUnitOfWork unitOfWork) : ICommandHandler<DeactivateKnowledgeSourceCommand>
 {

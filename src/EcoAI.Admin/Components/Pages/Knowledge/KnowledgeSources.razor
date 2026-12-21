@@ -1,0 +1,364 @@
+﻿@page "/knowledge/sources"
+
+@using EcoAI.Admin.Contracts
+@using MudBlazor
+
+@inject IKnowledgeApiClient KnowledgeApiClient
+@inject ISnackbar Snackbar
+
+<PageTitle>Джерела бази знань</PageTitle>
+
+<MudStack Spacing="3">
+
+    <MudStack Row="true"
+              AlignItems="AlignItems.Center"
+              Justify="Justify.SpaceBetween">
+
+        <MudText Typo="Typo.h5">
+            Джерела бази знань
+        </MudText>
+
+        <MudStack Row="true" Spacing="2">
+            <MudButton Variant="Variant.Outlined"
+                       StartIcon="@Icons.Material.Filled.Refresh"
+                       OnClick="LoadSourcesAsync"
+                       Disabled="_loading">
+                Оновити
+            </MudButton>
+
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       OnClick="OpenCreateDialog">
+                Додати джерело
+            </MudButton>
+        </MudStack>
+
+    </MudStack>
+
+    <MudTable T="KnowledgeSourceDto"
+              Items="_sources"
+              Hover="true"
+              Dense="true"
+              Striped="true"
+              Bordered="true"
+              Loading="_loading">
+
+        <HeaderContent>
+            <MudTh>Назва</MudTh>
+            <MudTh>Адреса</MudTh>
+            <MudTh>Тип</MudTh>
+            <MudTh>Статус</MudTh>
+            <MudTh>Дата створення</MudTh>
+            <MudTh>Дії</MudTh>
+        </HeaderContent>
+
+        <RowTemplate>
+            <MudTd DataLabel="Назва">
+                @context.Name
+            </MudTd>
+
+            <MudTd DataLabel="Адреса">
+                <MudLink Href="@context.BaseUrl" Target="_blank">
+                    @context.BaseUrl
+                </MudLink>
+            </MudTd>
+
+            <MudTd DataLabel="Тип">
+                @GetSourceTypeName(context.Type)
+            </MudTd>
+
+            <MudTd DataLabel="Статус">
+                @if (context.IsActive)
+                {
+                    <MudChip T="string" Size="Size.Small" Color="Color.Success">
+                        Активне
+                    </MudChip>
+                }
+                else
+                {
+                    <MudChip T="string" Size="Size.Small" Color="Color.Default">
+                        Неактивне
+                    </MudChip>
+                }
+            </MudTd>
+
+            <MudTd DataLabel="Дата створення">
+                @context.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+            </MudTd>
+
+            <MudTd DataLabel="Дії">
+                <MudStack Row="true" Spacing="1">
+
+                    <MudIconButton Icon="@Icons.Material.Filled.Download"
+                                   Color="Color.Primary"
+                                   Size="Size.Small"
+                                   Title="Імпортувати документи"
+                                   Disabled="@(!context.IsActive || _processingSourceId.HasValue)"
+                                   OnClick="@(() => ImportAsync(context.Id))" />
+
+                    <MudIconButton Icon="@Icons.Material.Filled.Block"
+                                   Color="Color.Error"
+                                   Size="Size.Small"
+                                   Title="Деактивувати джерело"
+                                   Disabled="@(!context.IsActive || _processingSourceId.HasValue)"
+                                   OnClick="@(() => DeactivateAsync(context.Id))" />
+
+                </MudStack>
+            </MudTd>
+        </RowTemplate>
+
+        <NoRecordsContent>
+            <MudText Class="pa-4" Color="Color.Secondary">
+                Джерела не знайдено.
+            </MudText>
+        </NoRecordsContent>
+
+        <LoadingContent>
+            <MudText Class="pa-4">
+                Завантаження джерел...
+            </MudText>
+        </LoadingContent>
+
+    </MudTable>
+
+</MudStack>
+
+<MudDialog @bind-Visible="_createDialogVisible">
+    <DialogContent>
+        <MudStack Spacing="3">
+
+            <MudText Typo="Typo.h6">
+                Нове джерело знань
+            </MudText>
+
+            <MudTextField T="string"
+                          Label="Назва"
+                          @bind-Value="_name"
+                          Required="true"
+                          RequiredError="Вкажіть назву джерела."
+                          Variant="Variant.Outlined" />
+
+            <MudTextField T="string"
+                          Label="URL"
+                          @bind-Value="_baseUrl"
+                          Required="true"
+                          RequiredError="Вкажіть адресу джерела."
+                          Validation="ValidateUrl"
+                          Variant="Variant.Outlined" />
+
+            <MudSelect T="int"
+                       Label="Тип джерела"
+                       @bind-Value="_type"
+                       Variant="Variant.Outlined">
+
+                <MudSelectItem Value="1">Офіційне законодавство</MudSelectItem>
+                <MudSelectItem Value="2">Міжнародна організація</MudSelectItem>
+                <MudSelectItem Value="3">Наукова база даних</MudSelectItem>
+                <MudSelectItem Value="4">Екологічне агентство</MudSelectItem>
+                <MudSelectItem Value="5">Інше</MudSelectItem>
+
+            </MudSelect>
+
+        </MudStack>
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton OnClick="CloseCreateDialog"
+                   Disabled="_saving">
+            Скасувати
+        </MudButton>
+
+        <MudButton Color="Color.Primary"
+                   Variant="Variant.Filled"
+                   OnClick="CreateSourceAsync"
+                   Disabled="_saving">
+            @if (_saving)
+            {
+                <MudProgressCircular Size="Size.Small"
+                                     Indeterminate="true"
+                                     Class="mr-2" />
+                <span class="ml-2">Збереження...</span>
+}
+            else
+            {
+                <span>Зберегти</span>
+            }
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private IReadOnlyList<KnowledgeSourceDto> _sources = [];
+
+    private bool _loading = true;
+    private bool _saving;
+    private bool _createDialogVisible;
+
+    private Guid? _processingSourceId;
+
+    private string _name = string.Empty;
+    private string _baseUrl = string.Empty;
+    private int _type = 1;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadSourcesAsync();
+    }
+
+    private async Task LoadSourcesAsync()
+    {
+        try
+        {
+            _loading = true;
+            _sources = await KnowledgeApiClient.GetSourcesAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(
+                $"Не вдалося завантажити джерела: {ex.Message}",
+                Severity.Error);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private void OpenCreateDialog()
+    {
+        _name = string.Empty;
+        _baseUrl = string.Empty;
+        _type = 1;
+        _createDialogVisible = true;
+    }
+
+    private void CloseCreateDialog()
+    {
+        _createDialogVisible = false;
+    }
+
+    private string? ValidateUrl(string url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+            return "Вкажіть адресу джерела.";
+
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
+            (uri.Scheme != Uri.UriSchemeHttp &&
+             uri.Scheme != Uri.UriSchemeHttps))
+        {
+            return "Введіть коректну HTTP або HTTPS адресу.";
+        }
+
+        return null;
+    }
+
+    private async Task CreateSourceAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_name))
+        {
+            Snackbar.Add("Вкажіть назву джерела.", Severity.Warning);
+            return;
+        }
+
+        var urlError = ValidateUrl(_baseUrl);
+
+        if (urlError is not null)
+        {
+            Snackbar.Add(urlError, Severity.Warning);
+            return;
+        }
+
+        try
+        {
+            _saving = true;
+
+            await KnowledgeApiClient.CreateSourceAsync(
+                _name.Trim(),
+                _baseUrl.Trim(),
+                _type);
+
+            _createDialogVisible = false;
+
+            Snackbar.Add(
+                "Джерело успішно створено.",
+                Severity.Success);
+
+            await LoadSourcesAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(
+                $"Не вдалося створити джерело: {ex.Message}",
+                Severity.Error);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task ImportAsync(Guid sourceId)
+    {
+        try
+        {
+            _processingSourceId = sourceId;
+
+            var importedCount =
+                await KnowledgeApiClient.ImportSourceAsync(sourceId);
+
+            Snackbar.Add(
+                $"Імпорт завершено. Додано документів: {importedCount}.",
+                Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(
+                $"Помилка імпорту: {ex.Message}",
+                Severity.Error);
+        }
+        finally
+        {
+            _processingSourceId = null;
+        }
+    }
+
+    private async Task DeactivateAsync(Guid sourceId)
+    {
+        try
+        {
+            _processingSourceId = sourceId;
+
+            await KnowledgeApiClient.DeactivateSourceAsync(sourceId);
+
+            Snackbar.Add(
+                "Джерело деактивовано.",
+                Severity.Success);
+
+            await LoadSourcesAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(
+                $"Не вдалося деактивувати джерело: {ex.Message}",
+                Severity.Error);
+        }
+        finally
+        {
+            _processingSourceId = null;
+        }
+    }
+
+    private static string GetSourceTypeName(int type)
+    {
+        return type switch
+        {
+            1 => "Офіційне законодавство",
+            2 => "Міжнародна організація",
+            3 => "Наукова база даних",
+            4 => "Екологічне агентство",
+            5 => "Інше",
+            _ => "Невідомо"
+        };
+    }
+}

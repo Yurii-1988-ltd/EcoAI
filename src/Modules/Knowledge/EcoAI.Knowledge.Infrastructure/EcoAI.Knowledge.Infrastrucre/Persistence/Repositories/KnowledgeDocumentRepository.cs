@@ -84,5 +84,27 @@ internal sealed class KnowledgeDocumentRepository(
 
     }
 
-  
+    public async Task<IReadOnlyList<KnowledgeDocument>> SearchAsync(
+     string searchText,
+     int take = 10,
+     CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(searchText))
+            return [];
+
+        var pattern = $"%{searchText.Trim()}%";
+
+        return await context.Documents
+            .AsNoTracking()
+            .Where(x =>
+                EF.Functions.Like(x.Title, pattern) ||
+                (x.Description != null &&
+                 EF.Functions.Like(x.Description, pattern)) ||
+                (x.Content != null &&
+                 EF.Functions.Like(x.Content, pattern)))
+            .OrderByDescending(x => EF.Functions.Like(x.Title, pattern))
+            .ThenByDescending(x => x.CreatedAtUtc)
+            .Take(Math.Clamp(take, 1, 50))
+            .ToListAsync(cancellationToken);
+    }
 }

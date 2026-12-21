@@ -1,8 +1,9 @@
 ﻿
-namespace EcoAI.Knowledge.Infrastrucre.Connectors;
 
-internal sealed class ZakonRadaDocumentClient(HttpClient httpClient)
-    : IZakonRadaDocumentDownloader
+namespace EcoAI.Knowledge.Infrastrucre.Connectors.Http;
+
+internal sealed class KnowledgeDocumentDownloader(HttpClient httpClient)
+    : IKnowledgeDocumentDownloader
 {
     public async Task<DownloadedKnowledgeDocument> DownloadAsync(
         string url,
@@ -21,7 +22,7 @@ internal sealed class ZakonRadaDocumentClient(HttpClient httpClient)
             var responseUrl = response.RequestMessage?.RequestUri?.ToString();
 
             throw new HttpRequestException(
-                $"Zakon.Rada returned {(int)response.StatusCode} " +
+                $"Document source returned {(int)response.StatusCode} " +
                 $"{response.StatusCode}.{Environment.NewLine}" +
                 $"Request URL: {url}.{Environment.NewLine}" +
                 $"Response URL: {responseUrl}.{Environment.NewLine}" +

@@ -1,7 +1,7 @@
 ﻿using EcoAI.Knowledge.Application.Features.CreateKnowledgeSource;
-using EcoAI.Knowledge.Application.Features.DeactivateKnowledgeSource;
-using EcoAI.Knowledge.Application.Features.GetKnowledgeSourceById;
-using EcoAI.Knowledge.Application.Features.GetKnowledgeSources;
+using EcoAI.Knowledge.Application.Features.Sources.DeactivateKnowledgeSource;
+using EcoAI.Knowledge.Application.Features.Sources.GetKnowledgeSourceById;
+using EcoAI.Knowledge.Application.Features.Sources.GetKnowledgeSources;
 using EcoAI.Knowledge.Application.Features.UpdateKnowledgeSource;
 using EcoAI.Knowledge.Contracts.DTOs.Source;
 

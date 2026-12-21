@@ -1,9 +1,11 @@
 
+using EcoAI.Agent.Application.Abstractions.Knowledge;
+using EcoAI.Agent.Infrastructure;
 using EcoAI.Analysis.Infrastructure;
 using EcoAI.Api.Common;
 using EcoAI.Api.Extensions;
+using EcoAI.Api.Services;
 using EcoAI.Knowledge.Infrastructure;
-using EcoAI.Agent.Infrastructure;
 
 public partial class Program
 {
@@ -25,6 +27,7 @@ public partial class Program
         builder.Services.AddSwaggerDocumentation();
         builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
         builder.Services.AddProblemDetails();
+        builder.Services.AddScoped<IKnowledgeSearchService, KnowledgeSearchService>();
         var app = builder.Build();
 
 

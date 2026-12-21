@@ -1,5 +1,4 @@
 ﻿
-
 namespace EcoAI.Knowledge.Application.Abstractions.Connectors;
 
 public sealed record DiscoveredKnowledgeDocument(
@@ -7,4 +6,5 @@ public sealed record DiscoveredKnowledgeDocument(
     string Url,
     DateTime? PublishedAt,
     DateTime? EffectiveFrom,
-    DateTime? EffectiveTo);
+    DateTime? EffectiveTo,
+    string? ExternalDocumentId = null);

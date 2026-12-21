@@ -4,7 +4,7 @@ using EcoAI.Knowledge.Application.Mapping;
 using EcoAI.Knowledge.Contracts.DTOs.Source;
 using EcoAI.Shared.CQRS;
 
-namespace EcoAI.Knowledge.Application.Features.GetKnowledgeSources;
+namespace EcoAI.Knowledge.Application.Features.Sources.GetKnowledgeSources;
 
 internal sealed class GetKnowledgeSourcesQueryHandler(
     IKnowledgeSourceRepository repository)

@@ -42,5 +42,10 @@ public interface IKnowledgeDocumentRepository
 
     void Remove(KnowledgeDocument document);
     EntityState GetState(KnowledgeDocument document);
+
+    Task<IReadOnlyList<KnowledgeDocument>> SearchAsync(
+    string searchText,
+    int take = 10,
+    CancellationToken cancellationToken = default);
 }
 

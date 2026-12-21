@@ -1,4 +1,4 @@
-﻿
+﻿using EcoAI.Knowledge.Application.Abstractions.Connectors;
 using EcoAI.Knowledge.Domain.Entities;
 
 namespace EcoAI.Knowledge.Infrastrucre.Connectors;
@@ -9,10 +9,20 @@ internal sealed class KnowledgeSourceConnectorResolver(
 {
     public IKnowledgeSourceConnector GetConnector(KnowledgeSource source)
     {
-        var connector = connectors.FirstOrDefault(
-            connector => connector.CanHandle(source));
+        if (TryGetConnector(source, out var connector))
+            return connector;
 
-        return connector ?? throw new NotSupportedException(
+        throw new NotSupportedException(
             $"No connector found for source: {source.BaseUrl}");
+    }
+
+    public bool TryGetConnector(
+        KnowledgeSource source,
+        out IKnowledgeSourceConnector? connector)
+    {
+        connector = connectors.FirstOrDefault(
+            x => x.CanHandle(source));
+
+        return connector is not null;
     }
 }

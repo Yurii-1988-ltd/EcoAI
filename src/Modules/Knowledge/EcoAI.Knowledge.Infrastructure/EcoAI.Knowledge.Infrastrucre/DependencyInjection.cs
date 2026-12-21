@@ -1,9 +1,4 @@
 ﻿
-using EcoAI.Knowledge.Infrastrucre.Connectors.Ocr;
-using EcoAI.Knowledge.Infrastrucre.Connectors.Text;
-using EcoAI.Knowledge.Infrastrucre.Connectors.ZakonRada;
-using EcoAI.Knowledge.Infrastrucre.Connectors.ZakonRada.Models;
-
 namespace EcoAI.Knowledge.Infrastructure;
 
 public static class DependencyInjection
@@ -32,7 +27,7 @@ public static class DependencyInjection
         services.AddScoped<IKnowledgeSourceRepository, KnowledgeSourceRepository>();
         services.AddScoped<IKnowledgeUnitOfWork, KnowledgeUnitOfWork>();
 
-        // Zakon.Rada HTTP clients
+        // Zakon.Rada connector
         services.AddHttpClient<ZakonRadaConnector>(client =>
         {
             client.Timeout = TimeSpan.FromSeconds(30);
@@ -40,13 +35,18 @@ public static class DependencyInjection
                 "EcoAI/1.0 (Knowledge Document Collector)");
         });
 
-        services.AddHttpClient<IZakonRadaDocumentDownloader, ZakonRadaDocumentClient>(
-            client =>
-            {
-                client.Timeout = TimeSpan.FromSeconds(60);
-                client.DefaultRequestHeaders.UserAgent.ParseAdd(
-                    "EcoAI/1.0 (Knowledge Document Collector)");
-            });
+        // Universal document downloader
+        services.AddHttpClient<KnowledgeDocumentDownloader>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(60);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd(
+                "EcoAI/1.0 (Knowledge Document Collector)");
+        });
+
+        services.AddTransient<IKnowledgeDocumentDownloader>(sp =>
+            sp.GetRequiredService<KnowledgeDocumentDownloader>());
+
+        // Zakon.Rada catalog
         services.AddHttpClient<ZakonRadaCatalogClient>(client =>
         {
             client.Timeout = TimeSpan.FromSeconds(60);
@@ -54,12 +54,31 @@ public static class DependencyInjection
                 "EcoAI/1.0 (Knowledge Document Collector)");
         });
 
-        // Connectors
+        // WHO
+        services.AddHttpClient<WhoConnector>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(60);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd(
+                "EcoAI/1.0 (Knowledge Document Collector)");
+        });
+
+        // EUR-Lex
+        services.AddHttpClient<EurLexConnector>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(60);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd(
+                "EcoAI/1.0 (Knowledge Document Collector)");
+        });
+
+        // Source connectors
         services.AddTransient<IKnowledgeSourceConnector>(sp =>
             sp.GetRequiredService<ZakonRadaConnector>());
 
-        services.AddTransient<IZakonRadaDocumentDownloader>(sp =>
-            sp.GetRequiredService<ZakonRadaDocumentClient>());
+        services.AddTransient<IKnowledgeSourceConnector>(sp =>
+            sp.GetRequiredService<EurLexConnector>());
+
+        services.AddTransient<IKnowledgeSourceConnector>(sp =>
+            sp.GetRequiredService<WhoConnector>());
 
         services.AddScoped<IKnowledgeSourceConnectorResolver,
             KnowledgeSourceConnectorResolver>();

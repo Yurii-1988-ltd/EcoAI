@@ -1,4 +1,5 @@
-﻿using EcoAI.Knowledge.Application.Features.GetEnvironmentalDocuments;
+﻿using EcoAI.Knowledge.Application.Features.Documents.GetEnvironmentalDocuments;
+using EcoAI.Knowledge.Application.Features.GetEnvironmentalDocuments;
 using EcoAI.Knowledge.Domain.Services.Classification;
 
 namespace EcoAI.Api.Controllers;
