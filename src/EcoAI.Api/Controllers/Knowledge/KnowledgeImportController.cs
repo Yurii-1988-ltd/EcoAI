@@ -1,4 +1,6 @@
-﻿namespace EcoAI.Api.Controllers.Knowledge;
+﻿using EcoAI.Knowledge.Application.Features.Documents.DownloadKnowledgeDocument;
+
+namespace EcoAI.Api.Controllers.Knowledge;
 
 [Route(ApiEndpoints.Knowledge.Documents)]
 public sealed class KnowledgeImportController(ISender sender) : ApiController
@@ -29,18 +31,13 @@ public sealed class KnowledgeImportController(ISender sender) : ApiController
         return HandleResult(result);
     }
 
-    [HttpPost("zakon-rada/document")]
-    public async Task<ActionResult<string>> DownloadZakonRadaDocument(
-        [FromQuery] string url,
-        [FromQuery] string source,
-        [FromQuery] string externalDocumentId,
-        CancellationToken cancellationToken)
+    [HttpPost("document/{documentId:guid}/download")]
+    public async Task<IActionResult> DownloadKnowledgeDocument(
+     Guid documentId,
+     CancellationToken cancellationToken)
     {
         var result = await sender.Send(
-            new DownloadZakonRadaDocumentCommand(
-                url,
-                source,
-                externalDocumentId),
+            new DownloadKnowledgeDocumentCommand(documentId),
             cancellationToken);
 
         return HandleResult(result);

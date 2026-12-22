@@ -1,8 +1,8 @@
-﻿
-using EcoAI.Knowledge.Application.Abstractions.Connectors;
+﻿using EcoAI.Knowledge.Application.Abstractions.Connectors;
 using EcoAI.Knowledge.Domain.Entities;
 using EcoAI.Knowledge.Domain.Enums;
 using System.Net;
+using System.Net.Http.Headers;
 using System.Text.RegularExpressions;
 
 namespace EcoAI.Knowledge.Infrastrucre.Connectors.EurLex;
@@ -66,16 +66,29 @@ internal sealed class EurLexConnector(HttpClient httpClient)
 
         var celex = $"3{year}{celexType}{number}";
 
-        using var response = await httpClient.GetAsync(
-            uri,
+        var documentUrl =
+            $"http://publications.europa.eu/resource/celex/{celex}";
+
+        using var request = new HttpRequestMessage(
+            HttpMethod.Get,
+            documentUrl);
+
+        request.Headers.Accept.Add(
+            new MediaTypeWithQualityHeaderValue("application/xhtml+xml"));
+
+        request.Headers.AcceptLanguage.Add(
+            new StringWithQualityHeaderValue("eng"));
+
+        using var response = await httpClient.SendAsync(
+            request,
             cancellationToken);
 
         response.EnsureSuccessStatusCode();
 
-        var html = await response.Content.ReadAsStringAsync(
+        var xhtml = await response.Content.ReadAsStringAsync(
             cancellationToken);
 
-        var title = ExtractTitle(html);
+        var title = ExtractTitle(xhtml);
 
         if (string.IsNullOrWhiteSpace(title))
             title = $"EUR-Lex document {celex}";
@@ -84,7 +97,7 @@ internal sealed class EurLexConnector(HttpClient httpClient)
         [
             new DiscoveredKnowledgeDocument(
                 Title: title,
-                Url: $"https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:{celex}",
+                Url: documentUrl,
                 PublishedAt: null,
                 EffectiveFrom: null,
                 EffectiveTo: null)

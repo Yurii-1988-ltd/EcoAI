@@ -1,4 +1,6 @@
 ﻿
+using EcoAI.Knowledge.Infrastrucre.Connectors.Html;
+
 namespace EcoAI.Knowledge.Infrastructure;
 
 public static class DependencyInjection
@@ -89,6 +91,7 @@ public static class DependencyInjection
         services.AddTransient<IPdfTextExtractor, PdfTextExtractor>();
         services.AddScoped<IOcrTextExtractor, TesseractOcrTextExtractor>();
         services.AddTransient<ITextNormalizer, TextNormalizer>();
+        services.AddTransient<IHtmlTextExtractor, HtmlTextExtractor>();
 
         return services;
     }
