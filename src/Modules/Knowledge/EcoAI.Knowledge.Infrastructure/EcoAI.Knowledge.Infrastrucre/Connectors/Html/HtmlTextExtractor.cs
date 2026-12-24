@@ -76,10 +76,17 @@ internal sealed class HtmlTextExtractor : IHtmlTextExtractor
         {
             ExtractNodeText(child, builder);
 
-            if (child.NodeType == HtmlNodeType.Element &&
-                BlockElements.Contains(
-                    child.Name,
-                    StringComparer.OrdinalIgnoreCase))
+            if (child.NodeType != HtmlNodeType.Element)
+                continue;
+
+            if (child.Name.Equals("td", StringComparison.OrdinalIgnoreCase) ||
+                child.Name.Equals("th", StringComparison.OrdinalIgnoreCase))
+            {
+                builder.Append(" | ");
+            }
+            else if (BlockElements.Contains(
+                         child.Name,
+                         StringComparer.OrdinalIgnoreCase))
             {
                 builder.AppendLine();
             }
@@ -92,8 +99,16 @@ internal sealed class HtmlTextExtractor : IHtmlTextExtractor
             .Replace('\r', '\n')
             .Replace('\u00A0', ' ');
 
+        // Нормализуем пробелы.
         text = Regex.Replace(text, @"[ \t]+", " ");
+
+        // Сохраняем разделители ячеек таблиц.
+        text = Regex.Replace(text, @" *\| *", " | ");
+
+        // Убираем пробелы вокруг переносов строк.
         text = Regex.Replace(text, @" *\n *", "\n");
+
+        // Сокращаем несколько пустых строк.
         text = Regex.Replace(text, @"\n{3,}", "\n\n");
 
         return text.Trim();

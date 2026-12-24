@@ -1,11 +1,6 @@
 ﻿
 using EcoAI.Agent.Application;
 using EcoAI.Agent.Application.Abstractions.Agents;
-using EcoAI.Agent.Application.Abstractions.Knowledge;
-using EcoAI.Agent.Application.Abstractions.LLM;
-using EcoAI.Agent.Infrastructure.Configuration;
-using EcoAI.Agent.Infrastructure.LLM;
-using Microsoft.Extensions.Options;
 using OpenAI.Chat;
 
 
@@ -64,7 +59,8 @@ public static class DependencyInjection
             });
 
             services.AddScoped<ILLMService, OpenAIService>();
-        
+
+
 
         }
         else
@@ -75,6 +71,7 @@ public static class DependencyInjection
         }
 
         services.AddScoped<IEcoAIAgent, EcoAIAgent>();
+
 
         return services;
     }

@@ -1,5 +1,4 @@
 ﻿
-
 namespace EcoAI.Knowledge.Application.Features.RegulatoryData;
 
 public sealed record ExtractedRegulatoryStandard(
@@ -14,4 +13,7 @@ public sealed record ExtractedRegulatoryStandard(
     string SourceDocument,
     string Annex,
     string Section,
-    string Table);
+    string Table,
+    string? ProtectionObjective = null,
+    int? AveragingPeriodYears = null,
+    string? AdditionalCondition = null);

@@ -31,6 +31,13 @@ internal sealed class TextNormalizer : ITextNormalizer
         // Убираем повторяющиеся пробелы внутри строк.
         text = Regex.Replace(text, @"[ \t]{2,}", " ");
 
+        // Убираем пустые ячейки таблиц и лишние разделители.
+        text = Regex.Replace(text, @"\s*\|\s*\|+\s*", " | ");
+        text = Regex.Replace(text, @"^\s*\|\s*|\s*\|\s*$", string.Empty, RegexOptions.Multiline);
+
+        // Убираем одиночные разделители в начале и конце строк.
+        text = Regex.Replace(text, @"(?m)^[ \t]*\|[ \t]*$", string.Empty);
+
         // Сокращаем несколько пустых строк до двух.
         text = Regex.Replace(text, @"\n{3,}", "\n\n");
 

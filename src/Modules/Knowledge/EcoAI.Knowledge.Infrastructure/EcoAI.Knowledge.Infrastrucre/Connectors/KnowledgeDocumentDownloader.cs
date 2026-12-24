@@ -14,11 +14,11 @@ internal sealed class KnowledgeDocumentDownloader(HttpClient httpClient)
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
 
         request.Headers.Accept.Clear();
-        request.Headers.Accept.Add(
-            new MediaTypeWithQualityHeaderValue("application/xhtml+xml"));
+        request.Headers.Accept.ParseAdd(
+            "text/html, application/xhtml+xml, application/xml;q=0.9, */*;q=0.8");
 
         request.Headers.AcceptLanguage.Clear();
-        request.Headers.AcceptLanguage.ParseAdd("eng");
+        request.Headers.AcceptLanguage.ParseAdd("uk-UA,uk;q=0.9,en;q=0.8");
 
         using var response = await httpClient.SendAsync(
             request,

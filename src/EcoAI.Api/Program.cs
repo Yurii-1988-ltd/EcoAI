@@ -5,6 +5,7 @@ using EcoAI.Analysis.Infrastructure;
 using EcoAI.Api.Common;
 using EcoAI.Api.Extensions;
 using EcoAI.Api.Services;
+using EcoAI.Knowledge.Infrastrucre.Extraction.Parsers;
 using EcoAI.Knowledge.Infrastructure;
 
 public partial class Program
@@ -28,6 +29,7 @@ public partial class Program
         builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
         builder.Services.AddProblemDetails();
         builder.Services.AddScoped<IKnowledgeSearchService, KnowledgeSearchService>();
+        builder.Services.AddScoped<EurLexOzoneParser>();
         var app = builder.Build();
 
 

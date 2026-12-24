@@ -1,5 +1,8 @@
 ﻿
+using EcoAI.Knowledge.Application.Abstractions.Extraction;
 using EcoAI.Knowledge.Infrastrucre.Connectors.Html;
+using EcoAI.Knowledge.Infrastrucre.Extraction;
+using EcoAI.Knowledge.Infrastrucre.Extraction.Parsers;
 
 namespace EcoAI.Knowledge.Infrastructure;
 
@@ -84,6 +87,9 @@ public static class DependencyInjection
 
         services.AddScoped<IKnowledgeSourceConnectorResolver,
             KnowledgeSourceConnectorResolver>();
+        services.AddScoped<
+    ISamplingPointRequirementExtractor,
+    SamplingPointRequirementExtractor>();
 
         // Document processing
         services.AddTransient<ZakonRadaCatalogParser>();
@@ -92,6 +98,13 @@ public static class DependencyInjection
         services.AddScoped<IOcrTextExtractor, TesseractOcrTextExtractor>();
         services.AddTransient<ITextNormalizer, TextNormalizer>();
         services.AddTransient<IHtmlTextExtractor, HtmlTextExtractor>();
+        services.AddScoped<EurLexAirQualityParser>();
+        services.AddScoped<IRegulatoryDataExtractor, RegulatoryDataExtractor>();
+        services.AddScoped<EurLexCriticalLevelsParser>();
+        services.AddScoped<EurLexExposureParser>();
+        services.AddScoped<EurLexAssessmentThresholdsParser>();
+        services.AddScoped<EurLexThresholdsParser>();
+        services.AddScoped<EurLexSamplingPointsParser>();
 
         return services;
     }

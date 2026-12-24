@@ -1,4 +1,7 @@
 ﻿using EcoAI.Knowledge.Application.Features.Documents.DownloadKnowledgeDocument;
+using EcoAI.Knowledge.Application.Features.RegulatoryData;
+using EcoAI.Knowledge.Application.Features.RegulatoryData.ExtractRegulatoryData;
+using EcoAI.Knowledge.Application.Features.RegulatoryData.ExtractSamplingPointRequirements;
 
 namespace EcoAI.Api.Controllers.Knowledge;
 
@@ -38,6 +41,30 @@ public sealed class KnowledgeImportController(ISender sender) : ApiController
     {
         var result = await sender.Send(
             new DownloadKnowledgeDocumentCommand(documentId),
+            cancellationToken);
+
+        return HandleResult(result);
+    }
+
+
+    [HttpPost("document/{documentId:guid}/extract")]
+    public async Task<ActionResult<IReadOnlyCollection<ExtractedRegulatoryStandard>>> ExtractRegulatoryData(
+    Guid documentId,
+    CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(
+            new ExtractRegulatoryDataQuery(documentId),
+            cancellationToken);
+
+        return HandleResult(result);
+    }
+    [HttpPost("document/{documentId:guid}/extract-sampling-points")]
+    public async Task<ActionResult<IReadOnlyCollection<ExtractedSamplingPointRequirement>>> ExtractSamplingPoints(
+     Guid documentId,
+     CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(
+            new ExtractSamplingPointRequirementsQuery(documentId),
             cancellationToken);
 
         return HandleResult(result);

@@ -1,4 +1,5 @@
 ﻿
+using System.Text;
 using EcoAI.Domain;
 using EcoAI.Knowledge.Application.Abstractions.Connectors;
 using EcoAI.Knowledge.Application.Abstractions.Persistence;
@@ -34,8 +35,10 @@ internal sealed class DownloadKnowledgeDocumentCommandHandler(
                 "Knowledge.DocumentUrlMissing",
                 "Knowledge document does not have an external URL.");
 
+        var downloadUrl = NormalizeDownloadUrl(document.ExternalUrl);
+
         var downloaded = await documentDownloader.DownloadAsync(
-            document.ExternalUrl,
+            downloadUrl,
             cancellationToken);
 
         var extractedText = await ExtractTextAsync(
@@ -79,10 +82,10 @@ internal sealed class DownloadKnowledgeDocumentCommandHandler(
             return text;
         }
 
-        if (IsHtml(downloaded.ContentType))
+        if (IsHtml(downloaded.ContentType) ||
+            IsRdfXml(downloaded.ContentType))
         {
-            var html = System.Text.Encoding.UTF8.GetString(
-                downloaded.Content);
+            var html = Encoding.UTF8.GetString(downloaded.Content);
 
             return htmlTextExtractor.Extract(html);
         }
@@ -108,5 +111,43 @@ internal sealed class DownloadKnowledgeDocumentCommandHandler(
                || contentType?.Contains(
                    "application/xhtml+xml",
                    StringComparison.OrdinalIgnoreCase) == true;
+    }
+
+    private static bool IsRdfXml(string? contentType)
+    {
+        return contentType?.Contains(
+            "application/rdf+xml",
+            StringComparison.OrdinalIgnoreCase) == true;
+    }
+    private static string NormalizeDownloadUrl(string externalUrl)
+    {
+        if (!Uri.TryCreate(
+                externalUrl,
+                UriKind.Absolute,
+                out var uri))
+        {
+            return externalUrl;
+        }
+
+        if (!uri.Host.Equals(
+                "zakon.rada.gov.ua",
+                StringComparison.OrdinalIgnoreCase))
+        {
+            return externalUrl;
+        }
+
+        if (uri.AbsolutePath.EndsWith(
+                "/print",
+                StringComparison.OrdinalIgnoreCase))
+        {
+            return externalUrl;
+        }
+
+        var builder = new UriBuilder(uri)
+        {
+            Path = uri.AbsolutePath.TrimEnd('/') + "/print"
+        };
+
+        return builder.Uri.ToString();
     }
 }
