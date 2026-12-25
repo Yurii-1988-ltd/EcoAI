@@ -1,14 +1,25 @@
-﻿
-using EcoAI.Knowledge.Application.Features.RegulatoryData;
+﻿using EcoAI.Knowledge.Application.Features.RegulatoryData;
 using EcoAI.Knowledge.Application.Features.RegulatoryData.ExtractRegulatoryData;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace EcoAI.Knowledge.Infrastrucre.Extraction.Parsers;
+namespace EcoAI.Knowledge.Infrastructure.Extraction.Parsers;
 
 internal sealed class EurLexSamplingPointsParser
 {
     private const string SourceDocument = "Directive (EU) 2024/2881";
+    private const string MeasurementType = "Fixed measurement";
+    private const string Annex = "Annex III";
+    private const string Section = "Section A";
+    private const string Point = "A.1";
+
+    private const string OzonePollutantGroup = "Ozone (O3)";
+
+    private const string OzoneCondition =
+        "At least one sampling point in areas where population exposure to the highest ozone concentrations is likely. " +
+        "In agglomerations, at least 50% of sampling points shall be in suburban areas.";
 
     private static readonly string[] PollutantGroups =
     [
@@ -19,12 +30,65 @@ internal sealed class EurLexSamplingPointsParser
         "Benzo(a)pyrene in PM10"
     ];
 
-    private static readonly Regex PopulationRowRegex = new(
-        @"^\s*(?<min>\d+(?:[ ,]\d{3})*)[ \t]*[–-][ \t]*(?<max>\d+(?:[ ,]\d{3})*)[ \t]*\|?[ \t]*(?<values>\d+(?:[ \t]+\d+){4})[ \t]*$",
-        RegexOptions.Compiled | RegexOptions.Multiline);
-    private static readonly Regex OzoneRowRegex = new(
-        @"<\s*(?<population>[\d\s,]+)\s+(?<points>\d+)",
+    private static readonly Regex PopulationRangeRegex = new(
+        @"(?m)^\s*(?<min>\d[\d ]*)\s*[-–]\s*(?<max>\d[\d ]*)\s*$|^\s*(?<minOpen>\d[\d ]*)\s*\+\s*$",
         RegexOptions.Compiled);
+
+    private static readonly Regex OzonePopulationRegex = new(
+        @"(?m)^\s*<\s*(?<population>\d[\d ]*)\s*$",
+        RegexOptions.Compiled);
+
+    private static readonly Regex NumberRegex = new(
+        @"\d+",
+        RegexOptions.Compiled);
+
+    private static readonly Regex OzoneAdditionalRuleRegex = new(
+        @"(?:≥|>=|\?|⩾)\s*3\s*750\s+1\s+additional\s+sampling\s+point\s+per\s+[\d\s]+\s+million\s+inhabitants",
+        RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+    private readonly ILogger<EurLexSamplingPointsParser> _logger;
+
+    public EurLexSamplingPointsParser(
+        ILogger<EurLexSamplingPointsParser>? logger = null)
+    {
+        _logger = logger ?? NullLogger<EurLexSamplingPointsParser>.Instance;
+    }
+
+    private sealed record PopulationTableSpec(
+        string TableName,
+        string StartMarker,
+        string? EndMarker,
+        int? ReductionPercentage);
+
+    private sealed record OzoneTableSpec(
+        string TableName,
+        string StartMarker,
+        string? EndMarker,
+        int? ReductionPercentage,
+        string AdditionalRule);
+
+    private static readonly PopulationTableSpec[] PopulationTables =
+    [
+        new("Table 1", "Table 1", "Table 2", null),
+        new("Table 3", "Table 3", "Table 4", 50)
+    ];
+
+    private static readonly OzoneTableSpec[] OzoneTables =
+    [
+        new(
+            "Table 2",
+            "Table 2",
+            "Table 3",
+            null,
+            "1 additional sampling point per 2 million inhabitants"),
+
+        new(
+            "Table 4",
+            "Table 4",
+            "For each zone",
+            50,
+            "1 additional sampling point per 4 million inhabitants")
+    ];
 
     public IReadOnlyCollection<ExtractedSamplingPointRequirement> Parse(
         string content)
@@ -33,180 +97,337 @@ internal sealed class EurLexSamplingPointsParser
 
         var results = new List<ExtractedSamplingPointRequirement>();
 
-        ParsePopulationTable(
-            content,
-            "Table 1",
-            "Table 2",
-            reductionPercentage: null,
-            results);
+        var normalizedContent = NormalizeContent(content);
+        var annexContent = ExtractAnnex(normalizedContent);
 
-        ParseOzoneTable(
-            content,
-            "Table 2",
-            "Table 3",
-            reductionPercentage: null,
-            additionalSamplingPointRule: "1 additional sampling point per 2 million inhabitants",
-            results);
+        if (string.IsNullOrWhiteSpace(annexContent))
+        {
+            _logger.LogWarning(
+                "Annex III Section A (A.1) marker was not found in {SourceDocument} content.",
+                SourceDocument);
+            return results;
+        }
 
-        ParsePopulationTable(
-            content,
-            "Table 3",
-            "Table 4",
-            reductionPercentage: 50,
-            results);
+        foreach (var spec in PopulationTables)
+        {
+            ParsePopulationTable(annexContent, spec, results);
+        }
 
-        ParseOzoneTable(
-            content,
-            "Table 4",
-            "For each zone",
-            reductionPercentage: 50,
-            additionalSamplingPointRule: "1 additional sampling point per 4 million inhabitants",
-            results);
+        foreach (var spec in OzoneTables)
+        {
+            ParseOzoneTable(annexContent, spec, results);
+        }
 
         return results;
     }
 
-    private static void ParsePopulationTable(
+    private void ParsePopulationTable(
         string content,
-        string startMarker,
-        string endMarker,
-        int? reductionPercentage,
+        PopulationTableSpec spec,
         List<ExtractedSamplingPointRequirement> results)
     {
-        var tableContent = ExtractSection(content, startMarker, endMarker);
+        var tableContent = ExtractSection(
+            content,
+            spec.TableName,
+            spec.StartMarker,
+            spec.EndMarker);
 
-        if (tableContent is null)
-            return;
-
-        foreach (Match match in PopulationRowRegex.Matches(tableContent))
+        if (string.IsNullOrWhiteSpace(tableContent))
         {
-            var min = ParseNumber(match.Groups["min"].Value);
-            var max = ParseNumber(match.Groups["max"].Value);
+            _logger.LogWarning(
+                "Section for {TableName} was not found or is empty.",
+                spec.TableName);
+            return;
+        }
 
-            var values = Regex.Matches(
-                match.Groups["values"].Value,
-                @"\d+");
+        var matches = PopulationRangeRegex.Matches(tableContent);
+        var skippedRows = 0;
 
-            if (values.Count != 5)
-                continue;
+        for (var i = 0; i < matches.Count; i++)
+        {
+            var match = matches[i];
+            var isOpenEnded = match.Groups["minOpen"].Success;
 
-            var numbers = values
-                .Select(x => int.Parse(x.Value, CultureInfo.InvariantCulture))
-                .ToArray();
+            var min = isOpenEnded
+                ? ParseNumber(match.Groups["minOpen"].ValueSpan)
+                : ParseNumber(match.Groups["min"].ValueSpan);
 
-            for (var i = 0; i < PollutantGroups.Length; i++)
+            int? max = isOpenEnded
+                ? null
+                : ParseNumber(match.Groups["max"].ValueSpan);
+
+            var rowStart = match.Index + match.Length;
+            var rowEnd = i + 1 < matches.Count
+                ? matches[i + 1].Index
+                : tableContent.Length;
+
+            var rowContent = tableContent[rowStart..rowEnd];
+            var values = ExtractRowValues(rowContent, PollutantGroups.Length);
+
+            if (values.Length != PollutantGroups.Length)
             {
-                results.Add(new ExtractedSamplingPointRequirement(
-                    MeasurementType: "Fixed measurement",
-                    PollutantGroup: PollutantGroups[i],
-                    PopulationRange: $"{min}–{max} thousand",
-                    MinimumPopulationThousands: min,
-                    MaximumPopulationThousands: max,
-                    MinimumSamplingPoints: numbers[i],
-                    ReductionPercentage: reductionPercentage,
-                    AdditionalSamplingPointRule: null,
-                    SourceDocument: SourceDocument,
-                    Annex: "Annex III",
-                    Section: "Section A",
-                    Point: "A.1",
-                    Table: startMarker,
-                    AdditionalCondition: null));
+                skippedRows++;
+                _logger.LogWarning(
+                    "Skipped {TableName} row {Min}-{Max} thousand: expected {Expected} values, found {Actual}.",
+                    spec.TableName,
+                    min,
+                    max?.ToString(CultureInfo.InvariantCulture) ?? "+",
+                    PollutantGroups.Length,
+                    values.Length);
+                continue;
+            }
+
+            var populationRange = isOpenEnded
+                ? $"{min} thousand and above"
+                : $"{min}–{max} thousand";
+
+            for (var j = 0; j < PollutantGroups.Length; j++)
+            {
+                results.Add(CreateRequirement(
+                    pollutantGroup: PollutantGroups[j],
+                    populationRange: populationRange,
+                    minPopulation: min,
+                    maxPopulation: max,
+                    minPoints: values[j],
+                    reductionPercentage: spec.ReductionPercentage,
+                    table: spec.TableName));
             }
         }
+
+        if (skippedRows > 0)
+        {
+            _logger.LogInformation(
+                "{TableName} finished with {SkippedRows} skipped rows.",
+                spec.TableName,
+                skippedRows);
+        }
     }
 
-    private static void ParseOzoneTable(
+    private void ParseOzoneTable(
         string content,
-        string startMarker,
-        string endMarker,
-        int? reductionPercentage,
-        string additionalSamplingPointRule,
+        OzoneTableSpec spec,
         List<ExtractedSamplingPointRequirement> results)
     {
-        var tableContent = ExtractSection(content, startMarker, endMarker);
+        var tableContent = ExtractSection(
+            content,
+            spec.TableName,
+            spec.StartMarker,
+            spec.EndMarker);
 
-        if (tableContent is null)
-            return;
-
-        foreach (Match match in OzoneRowRegex.Matches(tableContent))
+        if (string.IsNullOrWhiteSpace(tableContent))
         {
-            var population = ParseNumber(match.Groups["population"].Value);
-            var points = int.Parse(
-                match.Groups["points"].Value,
-                CultureInfo.InvariantCulture);
-
-            results.Add(new ExtractedSamplingPointRequirement(
-                MeasurementType: "Fixed measurement",
-                PollutantGroup: "Ozone (O3)",
-                PopulationRange: $"Less than {population} thousand",
-                MinimumPopulationThousands: null,
-                MaximumPopulationThousands: population,
-                MinimumSamplingPoints: points,
-                ReductionPercentage: reductionPercentage,
-                AdditionalSamplingPointRule: null,
-                SourceDocument: SourceDocument,
-                Annex: "Annex III",
-                Section: "Section A",
-                Point: "A.1",
-                Table: startMarker,
-                AdditionalCondition:
-                    "At least one sampling point in areas where population exposure to the highest ozone concentrations is likely. In agglomerations, at least 50% of sampling points shall be in suburban areas."));
+            _logger.LogWarning(
+                "Section for {TableName} was not found or is empty.",
+                spec.TableName);
+            return;
         }
 
-        var additionalRuleMatch = Regex.Match(
-            tableContent,
-            @"≥\s*3\s*750\s+(?<rule>1 additional sampling point per [\d\s]+ million inhabitants)",
-            RegexOptions.IgnoreCase);
+        // Single pass O(N) instead of re-running Matches() on every iteration.
+        var matches = OzonePopulationRegex.Matches(tableContent);
+        var skippedRows = 0;
 
-        if (additionalRuleMatch.Success)
+        for (var i = 0; i < matches.Count; i++)
         {
-            results.Add(new ExtractedSamplingPointRequirement(
-                MeasurementType: "Fixed measurement",
-                PollutantGroup: "Ozone (O3)",
-                PopulationRange: "3,750 thousand and above",
-                MinimumPopulationThousands: 3750,
-                MaximumPopulationThousands: null,
-                MinimumSamplingPoints: null,
-                ReductionPercentage: reductionPercentage,
-                AdditionalSamplingPointRule: additionalSamplingPointRule,
-                SourceDocument: SourceDocument,
-                Annex: "Annex III",
-                Section: "Section A",
-                Point: "A.1",
-                Table: startMarker,
-                AdditionalCondition:
-                    "At least one sampling point in areas where population exposure to the highest ozone concentrations is likely. In agglomerations, at least 50% of sampling points shall be in suburban areas."));
+            var match = matches[i];
+            var population = ParseNumber(match.Groups["population"].ValueSpan);
+
+            var rowStart = match.Index + match.Length;
+            var rowEnd = i + 1 < matches.Count
+                ? matches[i + 1].Index
+                : tableContent.Length;
+
+            var rowContent = tableContent[rowStart..rowEnd];
+            var pointsMatch = NumberRegex.Match(rowContent);
+
+            if (!pointsMatch.Success)
+            {
+                skippedRows++;
+                _logger.LogWarning(
+                    "Skipped {TableName} ozone row <{Population} thousand: no sampling point count found.",
+                    spec.TableName,
+                    population);
+                continue;
+            }
+
+            var points = int.Parse(
+                pointsMatch.Value,
+                CultureInfo.InvariantCulture);
+
+            results.Add(CreateRequirement(
+                pollutantGroup: OzonePollutantGroup,
+                populationRange: $"Less than {population} thousand",
+                minPopulation: null,
+                maxPopulation: population,
+                minPoints: points,
+                reductionPercentage: spec.ReductionPercentage,
+                table: spec.TableName,
+                additionalCondition: OzoneCondition));
+        }
+
+        if (OzoneAdditionalRuleRegex.IsMatch(tableContent))
+        {
+            results.Add(CreateRequirement(
+                pollutantGroup: OzonePollutantGroup,
+                populationRange: "3,750 thousand and above",
+                minPopulation: 3750,
+                maxPopulation: null,
+                minPoints: null,
+                reductionPercentage: spec.ReductionPercentage,
+                table: spec.TableName,
+                additionalRule: spec.AdditionalRule,
+                additionalCondition: OzoneCondition));
+        }
+        else
+        {
+            _logger.LogWarning(
+                "{TableName} additional rule (>= 3 750) did not match; open-ended ozone row was not emitted.",
+                spec.TableName);
+        }
+
+        if (skippedRows > 0)
+        {
+            _logger.LogInformation(
+                "{TableName} ozone finished with {SkippedRows} skipped rows.",
+                spec.TableName,
+                skippedRows);
         }
     }
 
-    private static string? ExtractSection(
-        string content,
-        string startMarker,
-        string endMarker)
+    private static int[] ExtractRowValues(string rowContent, int expectedCount)
     {
-        var start = content.IndexOf(
+        var cleaned = rowContent.Replace('|', ' ');
+        var matches = NumberRegex.Matches(cleaned);
+
+        if (matches.Count < expectedCount)
+            return [];
+
+        return matches
+            .Take(expectedCount)
+            .Select(m => int.Parse(m.Value, CultureInfo.InvariantCulture))
+            .ToArray();
+    }
+
+    private static ExtractedSamplingPointRequirement CreateRequirement(
+        string pollutantGroup,
+        string populationRange,
+        int? minPopulation,
+        int? maxPopulation,
+        int? minPoints,
+        int? reductionPercentage,
+        string table,
+        string? additionalRule = null,
+        string? additionalCondition = null)
+    {
+        return new ExtractedSamplingPointRequirement(
+            MeasurementType: MeasurementType,
+            PollutantGroup: pollutantGroup,
+            PopulationRange: populationRange,
+            MinimumPopulationThousands: minPopulation,
+            MaximumPopulationThousands: maxPopulation,
+            MinimumSamplingPoints: minPoints,
+            ReductionPercentage: reductionPercentage,
+            AdditionalSamplingPointRule: additionalRule,
+            SourceDocument: SourceDocument,
+            Annex: Annex,
+            Section: Section,
+            Point: Point,
+            Table: table,
+            AdditionalCondition: additionalCondition);
+    }
+
+    private static string ExtractAnnex(string content)
+    {
+        const string startMarker =
+            "Minimum numbers of sampling points for fixed measurement";
+
+        var startIndex = content.IndexOf(
             startMarker,
             StringComparison.OrdinalIgnoreCase);
+
+        if (startIndex < 0)
+            return string.Empty;
+
+        var endIndex = FindMarkerIndex(
+            content,
+            "ANNEX IV",
+            startIndex);
+
+        return endIndex < 0
+            ? content[startIndex..]
+            : content[startIndex..endIndex];
+    }
+
+    private string? ExtractSection(
+        string content,
+        string tableName,
+        string startMarker,
+        string? endMarker)
+    {
+        var start = FindMarkerIndex(content, startMarker, 0);
 
         if (start < 0)
             return null;
 
-        start += startMarker.Length;
+        var sectionStart = start + startMarker.Length;
 
-        var end = content.IndexOf(
-            endMarker,
-            start,
-            StringComparison.OrdinalIgnoreCase);
+        if (string.IsNullOrWhiteSpace(endMarker))
+            return content[sectionStart..];
 
-        return end < 0
-            ? content[start..]
-            : content[start..end];
+        var end = FindMarkerIndex(content, endMarker, sectionStart);
+
+        if (end < 0)
+        {
+            _logger.LogWarning(
+                "End marker '{EndMarker}' for {TableName} not found; reading to end of Annex slice.",
+                endMarker,
+                tableName);
+            return content[sectionStart..];
+        }
+
+        return content[sectionStart..end];
     }
 
-    private static int ParseNumber(string value)
+    private static int FindMarkerIndex(
+        string content,
+        string marker,
+        int startFrom)
     {
+        if (startFrom < 0 || startFrom >= content.Length)
+            return -1;
+
+        var escaped = Regex.Escape(marker);
+        var pattern = $@"(?m)(?:^|(?<=\n))\s*{escaped}(?=\s*(?:\r?$|:|\b))";
+        var match = Regex.Match(
+            content[startFrom..],
+            pattern,
+            RegexOptions.IgnoreCase);
+
+        return match.Success ? startFrom + match.Index : -1;
+    }
+
+    private static string NormalizeContent(string content)
+    {
+        return content
+            .Replace('\u00A0', ' ')
+            .Replace('\u2009', ' ')
+            .Replace('\u202F', ' ')
+            .Replace("\r\n", "\n")
+            .Replace('\r', '\n');
+    }
+
+    private static int ParseNumber(ReadOnlySpan<char> value)
+    {
+        Span<char> buffer = stackalloc char[value.Length];
+        var length = 0;
+
+        foreach (var ch in value)
+        {
+            if (char.IsAsciiDigit(ch))
+                buffer[length++] = ch;
+        }
+
         return int.Parse(
-            Regex.Replace(value, @"[\s,]", ""),
+            buffer[..length],
             CultureInfo.InvariantCulture);
     }
 }

@@ -58,6 +58,13 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EcoAI.Agent.Application", "
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EcoAI.Agent.Infrastructure", "src\Modules\AI\EcoAI.Agent.Infrastructure\EcoAI.Agent.Infrastructure.csproj", "{6A856CCC-3BCC-4139-A0D3-309D1248C8DF}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "docs", "docs", "{E8D419C8-A2A7-40D5-BF2E-533C4640A5B4}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Knowledge", "Knowledge", "{1EB72E25-555D-420E-8F0D-292F8C165A69}"
+	ProjectSection(SolutionItems) = preProject
+		Annex-III-Sampling-Points.md = Annex-III-Sampling-Points.md
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -152,6 +159,7 @@ Global
 		{CFF03A49-CCF3-488A-B140-7E9E7E1B43EA} = {96D63C7D-4648-4517-9A50-DB409A8D6D72}
 		{27350D06-8232-4C37-B545-4D3EC244B75B} = {96D63C7D-4648-4517-9A50-DB409A8D6D72}
 		{6A856CCC-3BCC-4139-A0D3-309D1248C8DF} = {96D63C7D-4648-4517-9A50-DB409A8D6D72}
+		{1EB72E25-555D-420E-8F0D-292F8C165A69} = {E8D419C8-A2A7-40D5-BF2E-533C4640A5B4}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {94FD0D0C-5502-4318-B9EB-9E40E10A7067}

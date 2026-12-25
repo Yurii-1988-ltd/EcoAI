@@ -3,6 +3,7 @@ using EcoAI.Knowledge.Application.Abstractions.Extraction;
 using EcoAI.Knowledge.Infrastrucre.Connectors.Html;
 using EcoAI.Knowledge.Infrastrucre.Extraction;
 using EcoAI.Knowledge.Infrastrucre.Extraction.Parsers;
+using EcoAI.Knowledge.Infrastructure.Extraction.Parsers;
 
 namespace EcoAI.Knowledge.Infrastructure;
 
@@ -100,12 +101,15 @@ public static class DependencyInjection
         services.AddTransient<IHtmlTextExtractor, HtmlTextExtractor>();
         services.AddScoped<EurLexAirQualityParser>();
         services.AddScoped<IRegulatoryDataExtractor, RegulatoryDataExtractor>();
+        services.AddScoped<IAverageExposureSamplingPointsExtractor, AverageExposureSamplingPointsExtractor>();
         services.AddScoped<EurLexCriticalLevelsParser>();
         services.AddScoped<EurLexExposureParser>();
         services.AddScoped<EurLexAssessmentThresholdsParser>();
         services.AddScoped<EurLexThresholdsParser>();
         services.AddScoped<EurLexSamplingPointsParser>();
-
+        // Sampling point rules
+        services.AddScoped<EurLexSamplingPointRulesParser>();
+        services.AddScoped<ISamplingPointRuleExtractor, SamplingPointRuleExtractor>();
         return services;
     }
 
