@@ -1,4 +1,4 @@
-﻿using EcoAI.Shared.CQRS;
+﻿
 
 namespace EcoAI.Knowledge.Application.Features.Documents.SaveKnowledgeDocumentContent;
 

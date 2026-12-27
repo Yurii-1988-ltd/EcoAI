@@ -16,3 +16,10 @@ global using EcoAI.Knowledge.Infrastrucre.Connectors.Text;
 global using EcoAI.Knowledge.Infrastrucre.Connectors.Who;
 global using EcoAI.Knowledge.Infrastrucre.Connectors.ZakonRada;
 global using EcoAI.Knowledge.Infrastrucre.Connectors.ZakonRada.Models;
+
+
+global using EcoAI.Knowledge.Application.Abstractions.Extraction;
+global using EcoAI.Knowledge.Infrastrucre.Connectors.Html;
+global using EcoAI.Knowledge.Infrastrucre.Extraction;
+global using EcoAI.Knowledge.Infrastrucre.Extraction.Parsers;
+global using EcoAI.Knowledge.Infrastructure.Extraction.Parsers;

@@ -1,7 +1,4 @@
-﻿using EcoAI.Knowledge.Application.Abstractions.Persistence;
-using EcoAI.Knowledge.Domain.Entities;
-using EcoAI.Knowledge.Infrastrucre.Persistence;
-using Microsoft.EntityFrameworkCore;
+﻿using EcoAI.Knowledge.Domain.Entities;
 
 namespace EcoAI.Knowledge.Infrastructure.Persistence.Repositories;
 

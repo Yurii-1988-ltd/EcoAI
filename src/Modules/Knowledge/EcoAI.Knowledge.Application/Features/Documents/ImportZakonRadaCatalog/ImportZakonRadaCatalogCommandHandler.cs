@@ -1,9 +1,4 @@
 ﻿
-using EcoAI.Domain;
-using EcoAI.Knowledge.Application.Abstractions.Connectors;
-using EcoAI.Knowledge.Application.Abstractions.Persistence;
-using EcoAI.Knowledge.Domain.Entities;
-using EcoAI.Shared.CQRS;
 
 namespace EcoAI.Knowledge.Application.Features.ImportZakonRadaCatalog;
 

@@ -1,6 +1,4 @@
-﻿using EcoAI.Domain;
-using EcoAI.Knowledge.Application.Abstractions.Persistence;
-using EcoAI.Shared.CQRS;
+﻿
 
 namespace EcoAI.Knowledge.Application.Features.Documents.SaveKnowledgeDocumentContent;
 

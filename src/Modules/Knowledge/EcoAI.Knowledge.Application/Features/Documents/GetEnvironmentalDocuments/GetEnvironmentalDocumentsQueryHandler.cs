@@ -1,11 +1,4 @@
-﻿using EcoAI.Domain;
-using EcoAI.Knowledge.Application.Abstractions.Persistence;
-using EcoAI.Knowledge.Application.Features.GetEnvironmentalDocuments;
-using EcoAI.Knowledge.Domain.Services.Classification;
-using EcoAI.Shared.CQRS;
-using EcoAI.Shared.Pagination;
-
-namespace EcoAI.Knowledge.Application.Features.Documents.GetEnvironmentalDocuments;
+﻿namespace EcoAI.Knowledge.Application.Features.Documents.GetEnvironmentalDocuments;
 
 internal sealed class GetEnvironmentalDocumentsQueryHandler(
     IKnowledgeDocumentRepository repository)

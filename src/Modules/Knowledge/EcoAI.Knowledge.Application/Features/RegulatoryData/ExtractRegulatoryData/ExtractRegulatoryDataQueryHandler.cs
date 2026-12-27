@@ -1,15 +1,13 @@
-﻿
+﻿namespace EcoAI.Knowledge.Application.Features.RegulatoryData.ExtractRegulatoryData;
 
-using EcoAI.Domain;
-using EcoAI.Knowledge.Application.Abstractions.Extraction;
-using EcoAI.Knowledge.Application.Abstractions.Persistence;
-using EcoAI.Shared.CQRS;
-
-namespace EcoAI.Knowledge.Application.Features.RegulatoryData.ExtractRegulatoryData;
-
+/// <summary>
+/// Handles extraction and persistence of regulatory standards.
+/// </summary>
 internal sealed class ExtractRegulatoryDataQueryHandler(
     IKnowledgeDocumentRepository documentRepository,
-    IRegulatoryDataExtractor regulatoryDataExtractor)
+    IRegulatoryDataExtractor regulatoryDataExtractor,
+    IRegulatoryStandardRepository regulatoryStandardRepository,
+    IKnowledgeUnitOfWork unitOfWork)
     : IQueryHandler<
         ExtractRegulatoryDataQuery,
         IReadOnlyCollection<ExtractedRegulatoryStandard>>
@@ -23,20 +21,40 @@ internal sealed class ExtractRegulatoryDataQueryHandler(
             cancellationToken);
 
         if (document is null)
-            return Error.NotFound(
-                "Knowledge.DocumentNotFound",
-                "Knowledge document was not found.");
+        {
+            return Result.Failure<IReadOnlyCollection<ExtractedRegulatoryStandard>>(
+                KnowledgeErrors.Documents.NotFound);
+        }
 
         if (string.IsNullOrWhiteSpace(document.Content))
-            return Error.Validation(
-                "Knowledge.DocumentContentMissing",
-                "Knowledge document does not contain extracted text.");
+        {
+            return Result.Failure<IReadOnlyCollection<ExtractedRegulatoryStandard>>(
+                KnowledgeErrors.Documents.EmptyDocumentContent);
+        }
 
         var standards = await regulatoryDataExtractor.ExtractAsync(
             document.Content,
             cancellationToken);
 
-        return Result<IReadOnlyCollection<ExtractedRegulatoryStandard>>
-            .Success(standards);
+        var entities = RegulatoryStandardMapper.Map(
+            standards,
+            document.Id,
+            DateTime.UtcNow);
+
+        if (entities.IsFailure)
+        {
+            return Result.Failure<IReadOnlyCollection<ExtractedRegulatoryStandard>>(
+                entities.Error);
+        }
+
+        await regulatoryStandardRepository.DeleteByDocumentIdAsync(
+            document.Id,
+            cancellationToken);
+
+        regulatoryStandardRepository.AddRange(entities.Value);
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        return Result.Success(standards);
     }
 }

@@ -1,4 +1,7 @@
-﻿using EcoAI.Knowledge.Application.Features.RegulatoryData;
+﻿
+using EcoAI.Knowledge.Application.Features.RegulatoryData;
+using EcoAI.Knowledge.Infrastrucre.Extraction.Constants.EurLex;
+using EcoAI.Knowledge.Infrastrucre.Extraction.Extensions;
 
 namespace EcoAI.Knowledge.Infrastrucre.Extraction.Parsers;
 
@@ -8,10 +11,6 @@ namespace EcoAI.Knowledge.Infrastrucre.Extraction.Parsers;
 /// </summary>
 internal sealed class EurLexAverageExposureSamplingPointsParser
 {
-    private const string SourceDocument = "Directive (EU) 2024/2881";
-    private const string Annex = "Annex III";
-    private const string Section = "B";
-
     /// <summary>
     /// Extracts average exposure sampling point requirements
     /// from the normalized regulatory document content.
@@ -21,11 +20,29 @@ internal sealed class EurLexAverageExposureSamplingPointsParser
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(documentContent);
 
+        var sectionContent = documentContent.ExtractBetween(
+            EurLexAnnexIIIConstants.SectionBHeading,
+            EurLexAnnexIIIConstants.SectionCStartMarker);
+
+        if (string.IsNullOrWhiteSpace(sectionContent))
+        {
+            return [];
+        }
+
+        // Validate the normative conditions before creating records.
+        if (!sectionContent.ContainsPhrase(
+                EurLexAnnexIIIConstants.AverageExposureTerritorialUnitRequirement)
+            || !sectionContent.ContainsPhrase(
+                EurLexAnnexIIIConstants.AverageExposureMillionInhabitantsRequirement)
+            || !sectionContent.ContainsPhrase(
+                EurLexAnnexIIIConstants.AverageExposureCoincidenceCondition))
+        {
+            return [];
+        }
+
         var requirements =
             new List<ExtractedAverageExposureSamplingPointRequirement>();
 
-        // Section B requires at least one sampling point for each
-        // average exposure territorial unit, for both pollutants.
         AddRequirement(
             requirements,
             pollutant: "PM2.5",
@@ -40,21 +57,26 @@ internal sealed class EurLexAverageExposureSamplingPointsParser
             populationUnit: null,
             applicabilityCondition: null);
 
-        // Section B additionally requires one sampling point per million
-        // inhabitants in urban areas with more than 100,000 inhabitants.
-        AddRequirement(
-            requirements,
-            pollutant: "PM2.5",
-            requirementType: "PerMillionInhabitants",
-            populationUnit: "1 million inhabitants",
-            applicabilityCondition: "Urban areas with more than 100,000 inhabitants");
+        // The population requirement applies to urban areas exceeding 100,000 inhabitants.
+        if (sectionContent.ContainsPhrase(
+                EurLexAnnexIIIConstants.AverageExposureUrbanAreaCondition))
+        {
+            AddRequirement(
+                requirements,
+                pollutant: "PM2.5",
+                requirementType: "PerMillionInhabitants",
+                populationUnit: "1 million inhabitants",
+                applicabilityCondition:
+                    "Urban areas with more than 100,000 inhabitants");
 
-        AddRequirement(
-            requirements,
-            pollutant: "NO2",
-            requirementType: "PerMillionInhabitants",
-            populationUnit: "1 million inhabitants",
-            applicabilityCondition: "Urban areas with more than 100,000 inhabitants");
+            AddRequirement(
+                requirements,
+                pollutant: "NO2",
+                requirementType: "PerMillionInhabitants",
+                populationUnit: "1 million inhabitants",
+                applicabilityCondition:
+                    "Urban areas with more than 100,000 inhabitants");
+        }
 
         return requirements;
     }
@@ -77,9 +99,9 @@ internal sealed class EurLexAverageExposureSamplingPointsParser
                 PopulationUnit: populationUnit,
                 ApplicabilityCondition: applicabilityCondition,
                 CanCoincideWithSectionA: true,
-                SourceDocument: SourceDocument,
-                Annex: Annex,
-                Section: Section,
+                SourceDocument: EurLexAnnexIIIConstants.SourceDocument,
+                Annex: EurLexAnnexIIIConstants.Annex,
+                Section: EurLexAnnexIIIConstants.SectionB,
                 Point: "1"));
     }
 }

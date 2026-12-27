@@ -1,9 +1,5 @@
-﻿
-using EcoAI.Knowledge.Application.Abstractions.Extraction;
-using EcoAI.Knowledge.Application.Features.RegulatoryData;
+﻿using EcoAI.Knowledge.Application.Features.RegulatoryData;
 using EcoAI.Knowledge.Application.Features.RegulatoryData.ExtractRegulatoryData;
-using EcoAI.Knowledge.Infrastrucre.Extraction.Parsers;
-using EcoAI.Knowledge.Infrastructure.Extraction.Parsers;
 
 namespace EcoAI.Knowledge.Infrastrucre.Extraction;
 

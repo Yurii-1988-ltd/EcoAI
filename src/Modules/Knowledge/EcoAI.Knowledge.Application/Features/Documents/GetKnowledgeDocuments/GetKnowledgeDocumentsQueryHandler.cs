@@ -1,11 +1,4 @@
 ﻿
-using EcoAI.Domain;
-using EcoAI.Knowledge.Application.Abstractions.Persistence;
-using EcoAI.Knowledge.Domain.Entities;
-using EcoAI.Shared.CQRS;
-using EcoAI.Shared.Pagination;
-using MediatR;
-
 namespace EcoAI.Knowledge.Application.Features.GetKnowledgeDocuments;
 
 internal sealed class GetKnowledgeDocumentsQueryHandler(

@@ -31,6 +31,10 @@ public sealed record Error
        string code,
        string description)
        => new(code, description, ErrorType.Validation);
-
+    public static Error EmptyGuid()
+     => new(
+         "General.EmptyGuid",
+         "Guid cannot be empty.",
+         ErrorType.Validation);
 
 }

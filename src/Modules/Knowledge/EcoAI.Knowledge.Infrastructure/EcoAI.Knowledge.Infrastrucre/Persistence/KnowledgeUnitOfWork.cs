@@ -1,8 +1,5 @@
 ﻿
-
-using EcoAI.Knowledge.Domain.Entities;
-
-namespace EcoAI.Knowledge.Application.Abstractions.Persistence;
+namespace EcoAI.Knowledge.Infrastructure.Persistence;
 
 internal sealed class KnowledgeUnitOfWork(
     KnowledgeDbContext context) : IKnowledgeUnitOfWork
@@ -10,8 +7,6 @@ internal sealed class KnowledgeUnitOfWork(
     public async Task<int> SaveChangesAsync(
         CancellationToken cancellationToken = default)
     {
-
-
         return await context.SaveChangesAsync(cancellationToken);
     }
 }
