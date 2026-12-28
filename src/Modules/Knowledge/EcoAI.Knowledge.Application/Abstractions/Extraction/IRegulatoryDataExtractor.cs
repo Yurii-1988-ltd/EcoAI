@@ -1,7 +1,4 @@
 ﻿
-
-using EcoAI.Knowledge.Application.Features.RegulatoryData;
-
 namespace EcoAI.Knowledge.Application.Abstractions.Extraction;
 
 public interface IRegulatoryDataExtractor

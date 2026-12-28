@@ -11,6 +11,7 @@ public sealed class KnowledgeDbContext(
     public DbSet<KnowledgeDocument> Documents => Set<KnowledgeDocument>();
 
     public DbSet<KnowledgeSource> Sources => Set<KnowledgeSource>();
+    public DbSet<LegalRequirement> LegalRequirements => Set<LegalRequirement>();
 
     public DbSet<RegulatoryStandard> RegulatoryStandards
         => Set<RegulatoryStandard>();

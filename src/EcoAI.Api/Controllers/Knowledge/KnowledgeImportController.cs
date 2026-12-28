@@ -1,8 +1,4 @@
 ﻿
-using EcoAI.Knowledge.Application.Abstractions.Persistence;
-using EcoAI.Knowledge.Application.DTOs;
-using EcoAI.Knowledge.Application.Features.RegulatoryData.GetDocumentRegulatoryData;
-using EcoAI.Knowledge.Application.Features.RegulatoryData.GetUltrafineParticleSamplingPoints;
 
 namespace EcoAI.Api.Controllers.Knowledge;
 
@@ -15,9 +11,9 @@ public sealed class KnowledgeImportController(ISender sender, IKnowledgeSourceRe
 {
     [HttpGet]
     public async Task<ActionResult<PagedResult<KnowledgeDocumentDto>>> GetDocuments(
-    [FromQuery] int page = 1,
-    [FromQuery] int pageSize = 20,
-    CancellationToken cancellationToken = default)
+      [FromQuery] int page = 1,
+      [FromQuery] int pageSize = 20,
+      CancellationToken cancellationToken = default)
     {
         var result = await sender.Send(
             new GetKnowledgeDocumentsQuery(page, pageSize),
@@ -31,47 +27,30 @@ public sealed class KnowledgeImportController(ISender sender, IKnowledgeSourceRe
 
         var sources = await sourceRepository.GetAllAsync(cancellationToken);
 
-        var sourceNames = sources.ToDictionary(
-            x => x.BaseUrl.TrimEnd('/'),
-            x => x.Name,
-            StringComparer.OrdinalIgnoreCase);
-
-        var items = result.Value.Items
-     .Select(document =>
-     {
-         var dto = document.ToDto();
-         var sourceUrl = document.Source.TrimEnd('/');
-
-         var source = sources
-             .OrderByDescending(x => x.BaseUrl.Length)
-             .FirstOrDefault(x =>
-             {
-                 var baseUrl = x.BaseUrl.TrimEnd('/');
-
-                 return sourceUrl.Equals(
-                            baseUrl,
-                            StringComparison.OrdinalIgnoreCase)
-                        || sourceUrl.StartsWith(
-                            baseUrl + "/",
-                            StringComparison.OrdinalIgnoreCase);
-             });
-
-         return source is null
-             ? dto
-             : dto with { Source = source.Name };
-     })
-     .ToList();
-
-        var response = new PagedResult<KnowledgeDocumentDto>
-        {
-            Items = items,
-            Page = result.Value.Page,
-            PageSize = result.Value.PageSize,
-            TotalCount = result.Value.TotalCount
-        };
+        var response = result.Value.ToDto(sources);
 
         return HandleResult(
             Result<PagedResult<KnowledgeDocumentDto>>.Success(response));
+    }
+    /// <summary>
+    /// Gets paginated legal requirements extracted from a knowledge document.
+    /// </summary>
+    [HttpGet("document/{documentId:guid}/legal-requirements")]
+    [ProducesResponseType(
+        typeof(PagedResult<LegalRequirementDto>),
+        StatusCodes.Status200OK)]
+    public async Task<ActionResult<PagedResult<LegalRequirementDto>>>
+        GetLegalRequirements(
+            Guid documentId,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 20,
+            CancellationToken cancellationToken = default)
+    {
+        var result = await sender.Send(
+            new GetLegalRequirementsQuery(documentId, page, pageSize),
+            cancellationToken);
+
+        return HandleResult(result);
     }
     /// <summary>
     /// Gets all regulatory data extracted from a knowledge document.
@@ -328,6 +307,24 @@ public sealed class KnowledgeImportController(ISender sender, IKnowledgeSourceRe
     {
         var result = await sender.Send(
             new ExtractUltrafineParticleSamplingPointsQuery(documentId),
+            cancellationToken);
+
+        return HandleResult(result);
+    }
+    /// <summary>
+    /// Extracts legal requirements from a Ukrainian regulatory document.
+    /// </summary>
+    [HttpPost("document/{documentId:guid}/extract-legal-requirements")]
+    [ProducesResponseType(
+        typeof(IReadOnlyCollection<ExtractedLegalRequirement>),
+        StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyCollection<ExtractedLegalRequirement>>>
+        ExtractLegalRequirements(
+            Guid documentId,
+            CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(
+            new ExtractLegalRequirementsQuery(documentId),
             cancellationToken);
 
         return HandleResult(result);

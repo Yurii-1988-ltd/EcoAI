@@ -20,5 +20,13 @@ global using EcoAI.Knowledge.Application.Features.RegulatoryData.GetAverageExpos
 global using EcoAI.Knowledge.Application.Features.RegulatoryData.GetRegulatoryStandards;
 global using EcoAI.Knowledge.Application.Features.RegulatoryData.GetSamplingPointRequirements;
 global using EcoAI.Knowledge.Application.Features.RegulatoryData.GetCriticalLevelSamplingPoints;
+global using EcoAI.Knowledge.Application.Abstractions.Persistence;
+global using EcoAI.Knowledge.Application.DTOs;
+global using EcoAI.Knowledge.Application.Features.LegalRequirements;
+global using EcoAI.Knowledge.Application.Features.LegalRequirements.ExtractLegalRequirements;
+global using EcoAI.Knowledge.Application.Features.LegalRequirements.GetLegalRequirements;
+global using EcoAI.Knowledge.Application.Features.RegulatoryData.GetDocumentRegulatoryData;
+global using EcoAI.Knowledge.Application.Features.RegulatoryData.GetUltrafineParticleSamplingPoints;
+
 
 

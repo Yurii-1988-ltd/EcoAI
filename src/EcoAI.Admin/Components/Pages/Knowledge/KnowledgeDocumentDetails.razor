@@ -44,97 +44,88 @@
     else if (_data is not null)
     {
         <MudPaper Elevation="1" Class="pa-4">
+            <MudTabs>
+                <MudTabPanel Text="@($"Нормативи ({_data.RegulatoryStandards.Count})")">
+                    <MudTable Items="_data.RegulatoryStandards" Dense="true" Hover="true" Striped="true">
+                        <HeaderContent>
+                            <MudTh>Забруднювач</MudTh><MudTh>Тип</MudTh><MudTh>Значення</MudTh>
+                            <MudTh>Усереднення</MudTh><MudTh>Перевищення</MudTh><MudTh>Строк</MudTh><MudTh>Джерело</MudTh>
+                        </HeaderContent>
+                        <RowTemplate>
+                            <MudTd>@context.Pollutant</MudTd>
+                            <MudTd>@context.StandardType</MudTd>
+                            <MudTd>@context.Value.ToString("0.##") @context.Unit</MudTd>
+                            <MudTd>@context.AveragingPeriod</MudTd>
+                            <MudTd>@(context.AllowedExceedances?.ToString() ?? "—")</MudTd>
+                            <MudTd>@(context.ComplianceDeadline ?? "—")</MudTd>
+                            <MudTd>@context.Annex · @context.Section · @context.Table</MudTd>
+                        </RowTemplate>
+                        <NoRecordsContent><MudText Class="pa-4">Нормативні дані відсутні.</MudText></NoRecordsContent>
+                    </MudTable>
+                </MudTabPanel>
 
-            <MudStack Row="true"
-                      AlignItems="AlignItems.Center"
-                      Justify="Justify.SpaceBetween"
-                      Class="mb-4">
+                <MudTabPanel Text="@($"Пункти відбору ({_data.SamplingPointRequirements.Count})")">
+                    <MudTable Items="_data.SamplingPointRequirements" Dense="true" Hover="true" Striped="true">
+                        <HeaderContent><MudTh>Забруднювач</MudTh><MudTh>Населення</MudTh><MudTh>Мін. пунктів</MudTh><MudTh>Скорочення</MudTh><MudTh>Джерело</MudTh></HeaderContent>
+                        <RowTemplate>
+                            <MudTd>@context.PollutantGroup</MudTd>
+                            <MudTd>@context.PopulationRange</MudTd>
+                            <MudTd>@(context.MinimumSamplingPoints?.ToString() ?? "—")</MudTd>
+                            <MudTd>@(context.ReductionPercentage is null ? "—" : $"{context.ReductionPercentage}%")</MudTd>
+                            <MudTd>@context.Annex · @context.Section · @context.Point · @context.Table</MudTd>
+                        </RowTemplate>
+                        <NoRecordsContent><MudText Class="pa-4">Вимог до пунктів відбору немає.</MudText></NoRecordsContent>
+                    </MudTable>
+                </MudTabPanel>
 
-                <MudText Typo="Typo.h6">
-                    Нормативи якості атмосферного повітря
-                </MudText>
+                <MudTabPanel Text="@($"Правила ({_data.SamplingPointRules.Count})")">
+                    <MudTable Items="_data.SamplingPointRules" Dense="true" Hover="true" Striped="true">
+                        <HeaderContent><MudTh>Тип</MudTh><MudTh>Опис</MudTh><MudTh>Забруднювачі</MudTh><MudTh>Розташування</MudTh><MudTh>Джерело</MudTh></HeaderContent>
+                        <RowTemplate>
+                            <MudTd>@context.RuleType</MudTd><MudTd>@context.Description</MudTd>
+                            <MudTd>@(context.PollutantGroup ?? "—")</MudTd><MudTd>@(context.LocationType ?? "—")</MudTd>
+                            <MudTd>@context.Annex · @context.Section · @context.Point</MudTd>
+                        </RowTemplate>
+                        <NoRecordsContent><MudText Class="pa-4">Правила відсутні.</MudText></NoRecordsContent>
+                    </MudTable>
+                </MudTabPanel>
 
-                <MudChip T="string"
-                         Color="Color.Info"
-                         Variant="Variant.Outlined">
-                    @_data.RegulatoryStandards.Count записів
-                </MudChip>
+                <MudTabPanel Text="@($"Середня експозиція ({_data.AverageExposureSamplingPoints.Count})")">
+                    <MudTable Items="_data.AverageExposureSamplingPoints" Dense="true" Hover="true" Striped="true">
+                        <HeaderContent><MudTh>Забруднювач</MudTh><MudTh>Тип вимоги</MudTh><MudTh>Мін. пунктів</MudTh><MudTh>Одиниця населення</MudTh><MudTh>Умова</MudTh><MudTh>Джерело</MudTh></HeaderContent>
+                        <RowTemplate>
+                            <MudTd>@context.Pollutant</MudTd><MudTd>@context.RequirementType</MudTd>
+                            <MudTd>@context.MinimumSamplingPoints</MudTd><MudTd>@(context.PopulationUnit ?? "—")</MudTd>
+                            <MudTd>@(context.ApplicabilityCondition ?? "—")</MudTd><MudTd>@context.Annex · @context.Section · @context.Point</MudTd>
+                        </RowTemplate>
+                        <NoRecordsContent><MudText Class="pa-4">Дані щодо середньої експозиції відсутні.</MudText></NoRecordsContent>
+                    </MudTable>
+                </MudTabPanel>
 
-            </MudStack>
+                <MudTabPanel Text="@($"Критичні рівні ({_data.CriticalLevelSamplingPoints.Count})")">
+                    <MudTable Items="_data.CriticalLevelSamplingPoints" Dense="true" Hover="true" Striped="true">
+                        <HeaderContent><MudTh>Забруднювачі</MudTh><MudTh>Тип вимоги</MudTh><MudTh>Площа, км²</MudTh><MudTh>Умова</MudTh><MudTh>Джерело</MudTh></HeaderContent>
+                        <RowTemplate>
+                            <MudTd>@(context.PollutantGroup ?? "—")</MudTd><MudTd>@context.RequirementType</MudTd>
+                            <MudTd>@(context.AreaPerSamplingPointKm2?.ToString() ?? "—")</MudTd>
+                            <MudTd>@(context.ApplicabilityCondition ?? "—")</MudTd><MudTd>@context.Annex · @context.Section · @context.Point</MudTd>
+                        </RowTemplate>
+                        <NoRecordsContent><MudText Class="pa-4">Вимоги щодо критичних рівнів відсутні.</MudText></NoRecordsContent>
+                    </MudTable>
+                </MudTabPanel>
 
-            <MudTable Items="_data.RegulatoryStandards"
-                      Dense="true"
-                      Hover="true"
-                      Striped="true"
-                      Breakpoint="Breakpoint.Md">
-
-                <HeaderContent>
-                    <MudTh>Забруднювач</MudTh>
-                    <MudTh>Тип нормативу</MudTh>
-                    <MudTh>Значення</MudTh>
-                    <MudTh>Усереднення</MudTh>
-                    <MudTh>Перевищення</MudTh>
-                    <MudTh>Строк виконання</MudTh>
-                    <MudTh>Джерело</MudTh>
-                </HeaderContent>
-
-                <RowTemplate>
-                    <MudTd DataLabel="Забруднювач">
-                        <MudText Typo="Typo.body2">
-                            @context.Pollutant
-                        </MudText>
-
-                        @if (!string.IsNullOrWhiteSpace(context.CasNumber))
-                        {
-                            <MudText Typo="Typo.caption"
-                                     Color="Color.Secondary">
-                                CAS: @context.CasNumber
-                            </MudText>
-                        }
-                    </MudTd>
-
-                    <MudTd DataLabel="Тип нормативу">
-                        @context.StandardType
-                    </MudTd>
-
-                    <MudTd DataLabel="Значення">
-                        <MudText Typo="Typo.body2" Class="fw-bold">
-                            @context.Value @context.Unit
-                        </MudText>
-                    </MudTd>
-
-                    <MudTd DataLabel="Усереднення">
-                        @context.AveragingPeriod
-                    </MudTd>
-
-                    <MudTd DataLabel="Перевищення">
-                        @(context.AllowedExceedances?.ToString() ?? "—")
-                    </MudTd>
-
-                    <MudTd DataLabel="Строк виконання">
-                        @(context.ComplianceDeadline ?? "—")
-                    </MudTd>
-
-                    <MudTd DataLabel="Джерело">
-                        <MudText Typo="Typo.body2">
-                            @context.Annex
-                        </MudText>
-                        <MudText Typo="Typo.caption"
-                                 Color="Color.Secondary">
-                            @context.Section · @context.Table
-                        </MudText>
-                    </MudTd>
-                </RowTemplate>
-
-                <NoRecordsContent>
-                    <MudText Class="pa-4"
-                             Color="Color.Secondary">
-                        Нормативні дані відсутні.
-                    </MudText>
-                </NoRecordsContent>
-
-            </MudTable>
-
+                <MudTabPanel Text="@($"Ультрадисперсні частинки ({_data.UltrafineParticleSamplingPoints.Count})")">
+                    <MudTable Items="_data.UltrafineParticleSamplingPoints" Dense="true" Hover="true" Striped="true">
+                        <HeaderContent><MudTh>Забруднювач</MudTh><MudTh>Тип вимоги</MudTh><MudTh>Мін. пунктів</MudTh><MudTh>Населення на пункт</MudTh><MudTh>Умова розташування</MudTh><MudTh>Джерело</MudTh></HeaderContent>
+                        <RowTemplate>
+                            <MudTd>@context.Pollutant</MudTd><MudTd>@context.RequirementType</MudTd>
+                            <MudTd>@context.MinimumSamplingPoints</MudTd><MudTd>@context.PopulationPerSamplingPoint</MudTd>
+                            <MudTd>@context.LocationCondition</MudTd><MudTd>@context.Annex · @context.Section · @context.Point</MudTd>
+                        </RowTemplate>
+                        <NoRecordsContent><MudText Class="pa-4">Вимоги щодо ультрадисперсних частинок відсутні.</MudText></NoRecordsContent>
+                    </MudTable>
+                </MudTabPanel>
+            </MudTabs>
         </MudPaper>
     }
 

@@ -1,4 +1,5 @@
-﻿using EcoAI.Knowledge.Infrastructure.Persistence;
+﻿using EcoAI.Knowledge.Infrastrucre.Extraction.LegalRequirements;
+using EcoAI.Knowledge.Infrastructure.Persistence;
 
 namespace EcoAI.Knowledge.Infrastructure;
 
@@ -35,6 +36,7 @@ public static class DependencyInjection
         services.AddScoped<IUltrafineParticleSamplingPointRequirementRepository, UltrafineParticleSamplingPointRequirementRepository>();
         services.AddScoped<IAverageExposureSamplingPointRequirementRepository, AverageExposureSamplingPointRequirementRepository>();
         services.AddScoped<ICriticalLevelSamplingPointRequirementRepository, CriticalLevelSamplingPointRequirementRepository>();
+        services.AddScoped<ILegalRequirementRepository, LegalRequirementRepository>();
        
         services.AddScoped<IKnowledgeUnitOfWork, KnowledgeUnitOfWork>();
 
@@ -135,6 +137,10 @@ public static class DependencyInjection
 
     private static void RegisterRegulatoryDataExtraction(IServiceCollection services)
     {
+        // Ukrainian legal requirements
+        services.AddScoped<UkrainianLegalRequirementParser>();
+        services.AddScoped<ILegalRequirementExtractor, LegalRequirementExtractor>();
+
         // General regulatory data
         services.AddScoped<EurLexAirQualityParser>();
         services.AddScoped<IRegulatoryDataExtractor, RegulatoryDataExtractor>();

@@ -7,13 +7,30 @@ using HtmlAgilityPack;
 
 namespace EcoAI.Knowledge.Infrastrucre.Connectors.Html;
 
+/// <summary>
+/// Extracts structured text from HTML documents.
+/// </summary>
 internal sealed class HtmlTextExtractor : IHtmlTextExtractor
 {
-    private static readonly string[] BlockElements =
+    private static readonly HashSet<string> BlockElements =
     [
-        "p", "div", "section", "article",
-        "main", "h1", "h2", "h3", "h4", "h5", "h6",
-        "li", "tr", "table", "br"
+        "address", "article", "blockquote", "caption", "div", "dl",
+        "dt", "dd", "fieldset", "figcaption", "figure",
+        "footer", "form", "h1", "h2", "h3", "h4",
+        "h5", "h6", "header", "hr", "li", "main",
+        "ol", "p", "pre", "section", "table",
+        "tbody", "thead", "tfoot", "tr", "ul"
+    ];
+
+    private static readonly HashSet<string> IgnoredElements =
+    [
+        "script", "style", "noscript", "nav",
+        "aside", "button", "svg", "iframe"
+    ];
+
+    private static readonly HashSet<string> StructuralClasses =
+    [
+        "oj-ti-art", "oj-sti-art", "oj-doc-ti"
     ];
 
     public string Extract(string html)
@@ -72,25 +89,92 @@ internal sealed class HtmlTextExtractor : IHtmlTextExtractor
             return;
         }
 
+        if (node.NodeType != HtmlNodeType.Element &&
+            node.NodeType != HtmlNodeType.Document)
+        {
+            return;
+        }
+
+        var isBlock = IsBlockElement(node);
+
+        if (isBlock && builder.Length > 0)
+            AppendNewLine(builder);
+
         foreach (var child in node.ChildNodes)
         {
-            ExtractNodeText(child, builder);
-
-            if (child.NodeType != HtmlNodeType.Element)
+            if (ShouldIgnoreNode(child))
                 continue;
+
+            if (child.Name.Equals("br", StringComparison.OrdinalIgnoreCase))
+            {
+                AppendNewLine(builder);
+                continue;
+            }
 
             if (child.Name.Equals("td", StringComparison.OrdinalIgnoreCase) ||
                 child.Name.Equals("th", StringComparison.OrdinalIgnoreCase))
             {
+                ExtractNodeText(child, builder);
                 builder.Append(" | ");
+                continue;
             }
-            else if (BlockElements.Contains(
-                         child.Name,
-                         StringComparer.OrdinalIgnoreCase))
-            {
-                builder.AppendLine();
-            }
+
+            ExtractNodeText(child, builder);
         }
+
+        if (isBlock)
+            AppendNewLine(builder);
+    }
+
+    private static bool IsBlockElement(HtmlNode node)
+    {
+        if (node.NodeType != HtmlNodeType.Element)
+            return false;
+
+        if (BlockElements.Contains(node.Name))
+            return true;
+
+        return HasClass(node, StructuralClasses);
+    }
+
+    private static bool ShouldIgnoreNode(HtmlNode node)
+    {
+        if (node.NodeType != HtmlNodeType.Element)
+            return false;
+
+        if (IgnoredElements.Contains(node.Name))
+            return true;
+
+        if (string.Equals(node.GetAttributeValue("role", string.Empty), "doc-footnote", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(node.GetAttributeValue("role", string.Empty), "doc-endnotes", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        var classes = node.GetAttributeValue("class", string.Empty)
+            .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+
+        return classes.Any(className =>
+            className.Contains("footnote", StringComparison.OrdinalIgnoreCase) ||
+            className.Equals("oj-note", StringComparison.OrdinalIgnoreCase) ||
+            className.Equals("oj-notes", StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static bool HasClass(HtmlNode node, HashSet<string> classNames)
+    {
+        var classes = node.GetAttributeValue("class", string.Empty)
+            .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+
+        return classes.Any(classNames.Contains);
+    }
+
+    private static void AppendNewLine(StringBuilder builder)
+    {
+        if (builder.Length == 0)
+            return;
+
+        if (builder[^1] != '\n')
+            builder.AppendLine();
     }
 
     private static string Normalize(string text)
@@ -99,16 +183,9 @@ internal sealed class HtmlTextExtractor : IHtmlTextExtractor
             .Replace('\r', '\n')
             .Replace('\u00A0', ' ');
 
-        // Нормализуем пробелы.
         text = Regex.Replace(text, @"[ \t]+", " ");
-
-        // Сохраняем разделители ячеек таблиц.
         text = Regex.Replace(text, @" *\| *", " | ");
-
-        // Убираем пробелы вокруг переносов строк.
         text = Regex.Replace(text, @" *\n *", "\n");
-
-        // Сокращаем несколько пустых строк.
         text = Regex.Replace(text, @"\n{3,}", "\n\n");
 
         return text.Trim();

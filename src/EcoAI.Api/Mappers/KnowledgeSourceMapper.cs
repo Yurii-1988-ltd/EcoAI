@@ -18,6 +18,33 @@ public static class KnowledgeSourceMapper
             source.IsActive,
             source.CreatedAtUtc);
     }
+
+    public static KnowledgeDocumentDto ToDto(
+        this KnowledgeDocument document,
+        IReadOnlyCollection<KnowledgeSource> sources)
+    {
+        var sourceUrl = document.Source.TrimEnd('/');
+
+        var source = sources
+            .OrderByDescending(x => x.BaseUrl.Length)
+            .FirstOrDefault(x =>
+            {
+                var baseUrl = x.BaseUrl.TrimEnd('/');
+
+                return sourceUrl.Equals(
+                           baseUrl,
+                           StringComparison.OrdinalIgnoreCase)
+                       || sourceUrl.StartsWith(
+                           baseUrl + "/",
+                           StringComparison.OrdinalIgnoreCase);
+            });
+
+        return document.ToDto() with
+        {
+            Source = source?.Name ?? document.Source
+        };
+    }
+
     public static KnowledgeDocumentDto ToDto(
         this KnowledgeDocument document)
     {
@@ -31,17 +58,31 @@ public static class KnowledgeSourceMapper
             !string.IsNullOrWhiteSpace(document.Content),
             document.CreatedAtUtc);
     }
-   
 
-        public static PagedResult<KnowledgeDocumentDto> ToDto(
-            this PagedResult<KnowledgeDocument> result)
+    public static PagedResult<KnowledgeDocumentDto> ToDto(
+        this PagedResult<KnowledgeDocument> result,
+        IReadOnlyCollection<KnowledgeSource> sources)
+    {
+        return new PagedResult<KnowledgeDocumentDto>
         {
-            return new PagedResult<KnowledgeDocumentDto>
-            {
-                Items = result.Items.Select(x => x.ToDto()).ToList(),
-                Page = result.Page,
-                PageSize = result.PageSize,
-                TotalCount = result.TotalCount
-            };
-        }
+            Items = result.Items
+                .Select(x => x.ToDto(sources))
+                .ToList(),
+            Page = result.Page,
+            PageSize = result.PageSize,
+            TotalCount = result.TotalCount
+        };
+    }
+
+    public static PagedResult<KnowledgeDocumentDto> ToDto(
+        this PagedResult<KnowledgeDocument> result)
+    {
+        return new PagedResult<KnowledgeDocumentDto>
+        {
+            Items = result.Items.Select(x => x.ToDto()).ToList(),
+            Page = result.Page,
+            PageSize = result.PageSize,
+            TotalCount = result.TotalCount
+        };
+    }
 }
