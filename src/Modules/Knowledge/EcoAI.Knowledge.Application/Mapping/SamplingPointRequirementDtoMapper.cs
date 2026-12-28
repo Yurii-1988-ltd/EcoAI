@@ -39,7 +39,7 @@ public static class SamplingPointRequirementDtoMapper
     /// <summary>
     /// Maps a collection of sampling point requirements to DTOs.
     /// </summary>
-    public static IReadOnlyCollection<SamplingPointRequirementDto> ToDto(
+    public static IReadOnlyList<SamplingPointRequirementDto> ToDto(
         this IReadOnlyCollection<SamplingPointRequirement> requirements)
     {
         return requirements

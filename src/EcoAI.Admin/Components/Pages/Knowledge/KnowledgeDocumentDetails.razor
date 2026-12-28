@@ -1,0 +1,170 @@
+﻿@page "/knowledge/documents/{DocumentId:guid}"
+
+@using EcoAI.Admin.Contracts
+@using MudBlazor
+
+@inject IKnowledgeApiClient KnowledgeApiClient
+
+<PageTitle>Нормативні дані документа</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.False" Class="pa-4">
+
+    <MudStack Row="true"
+              AlignItems="AlignItems.Center"
+              Spacing="2"
+              Class="mb-4">
+
+        <MudIconButton Icon="@Icons.Material.Filled.ArrowBack"
+                       Color="Color.Default"
+                       Href="/knowledge/documents" />
+
+        <MudText Typo="Typo.h5">
+            Нормативні дані документа
+        </MudText>
+
+    </MudStack>
+
+    <MudText Typo="Typo.body2"
+             Color="Color.Secondary"
+             Class="mb-4">
+        Document ID: @DocumentId
+    </MudText>
+
+    @if (_isLoading)
+    {
+        <MudProgressLinear Indeterminate="true"
+                           Color="Color.Primary" />
+    }
+    else if (!string.IsNullOrWhiteSpace(_error))
+    {
+        <MudAlert Severity="Severity.Error">
+            @_error
+        </MudAlert>
+    }
+    else if (_data is not null)
+    {
+        <MudPaper Elevation="1" Class="pa-4">
+
+            <MudStack Row="true"
+                      AlignItems="AlignItems.Center"
+                      Justify="Justify.SpaceBetween"
+                      Class="mb-4">
+
+                <MudText Typo="Typo.h6">
+                    Нормативи якості атмосферного повітря
+                </MudText>
+
+                <MudChip T="string"
+                         Color="Color.Info"
+                         Variant="Variant.Outlined">
+                    @_data.RegulatoryStandards.Count записів
+                </MudChip>
+
+            </MudStack>
+
+            <MudTable Items="_data.RegulatoryStandards"
+                      Dense="true"
+                      Hover="true"
+                      Striped="true"
+                      Breakpoint="Breakpoint.Md">
+
+                <HeaderContent>
+                    <MudTh>Забруднювач</MudTh>
+                    <MudTh>Тип нормативу</MudTh>
+                    <MudTh>Значення</MudTh>
+                    <MudTh>Усереднення</MudTh>
+                    <MudTh>Перевищення</MudTh>
+                    <MudTh>Строк виконання</MudTh>
+                    <MudTh>Джерело</MudTh>
+                </HeaderContent>
+
+                <RowTemplate>
+                    <MudTd DataLabel="Забруднювач">
+                        <MudText Typo="Typo.body2">
+                            @context.Pollutant
+                        </MudText>
+
+                        @if (!string.IsNullOrWhiteSpace(context.CasNumber))
+                        {
+                            <MudText Typo="Typo.caption"
+                                     Color="Color.Secondary">
+                                CAS: @context.CasNumber
+                            </MudText>
+                        }
+                    </MudTd>
+
+                    <MudTd DataLabel="Тип нормативу">
+                        @context.StandardType
+                    </MudTd>
+
+                    <MudTd DataLabel="Значення">
+                        <MudText Typo="Typo.body2" Class="fw-bold">
+                            @context.Value @context.Unit
+                        </MudText>
+                    </MudTd>
+
+                    <MudTd DataLabel="Усереднення">
+                        @context.AveragingPeriod
+                    </MudTd>
+
+                    <MudTd DataLabel="Перевищення">
+                        @(context.AllowedExceedances?.ToString() ?? "—")
+                    </MudTd>
+
+                    <MudTd DataLabel="Строк виконання">
+                        @(context.ComplianceDeadline ?? "—")
+                    </MudTd>
+
+                    <MudTd DataLabel="Джерело">
+                        <MudText Typo="Typo.body2">
+                            @context.Annex
+                        </MudText>
+                        <MudText Typo="Typo.caption"
+                                 Color="Color.Secondary">
+                            @context.Section · @context.Table
+                        </MudText>
+                    </MudTd>
+                </RowTemplate>
+
+                <NoRecordsContent>
+                    <MudText Class="pa-4"
+                             Color="Color.Secondary">
+                        Нормативні дані відсутні.
+                    </MudText>
+                </NoRecordsContent>
+
+            </MudTable>
+
+        </MudPaper>
+    }
+
+</MudContainer>
+
+@code {
+    [Parameter]
+    public Guid DocumentId { get; set; }
+
+    private DocumentRegulatoryDataDto? _data;
+    private bool _isLoading = true;
+    private string? _error;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _isLoading = true;
+        _error = null;
+
+        try
+        {
+            _data = await KnowledgeApiClient.GetDocumentRegulatoryDataAsync(
+                DocumentId);
+        }
+        catch (Exception)
+        {
+            _error = "Не вдалося завантажити нормативні дані документа.";
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+}

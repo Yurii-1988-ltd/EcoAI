@@ -39,7 +39,7 @@ public static class RegulatoryStandardDtoMapper
     /// <summary>
     /// Maps a collection of regulatory standards to DTOs.
     /// </summary>
-    public static IReadOnlyCollection<RegulatoryStandardDto> ToDto(
+    public static IReadOnlyList<RegulatoryStandardDto> ToDto(
         this IReadOnlyCollection<RegulatoryStandard> standards)
     {
         return standards.Select(standard => standard.ToDto()).ToArray();

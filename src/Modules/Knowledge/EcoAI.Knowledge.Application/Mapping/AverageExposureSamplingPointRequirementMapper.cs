@@ -45,6 +45,8 @@ internal static class AverageExposureSamplingPointRequirementMapper
                 return Result.Failure<IReadOnlyCollection<AverageExposureSamplingPointRequirement>>(
                     result.Error);
             }
+
+            entities.Add(result.Value);
         }
 
         return Result.Success<IReadOnlyCollection<AverageExposureSamplingPointRequirement>>(

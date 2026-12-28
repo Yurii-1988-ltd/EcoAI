@@ -54,7 +54,7 @@ internal static class EurLexAnnexIIIConstants
     public const string SectionB = "B";
 
     public const string SectionBHeading =
-        "B. Minimum number of sampling points for fixed measurement to assess compliance with the PM2,5 and NO2 average exposure reduction obligations";
+        "B. Minimum number of sampling points";
 
     public const string SectionCStartMarker =
         "C. Minimum number of sampling points";

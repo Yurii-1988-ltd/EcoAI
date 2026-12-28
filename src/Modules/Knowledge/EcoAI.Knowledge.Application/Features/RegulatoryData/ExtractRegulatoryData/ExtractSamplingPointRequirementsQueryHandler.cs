@@ -40,6 +40,18 @@ internal sealed class ExtractSamplingPointRequirementsQueryHandler(
             document.Content,
             cancellationToken);
 
+        if (requirements.Count == 0)
+        {
+            logger.LogWarning(
+                "Sampling point extraction returned no requirements. Existing data was not changed. DocumentId: {DocumentId}",
+                request.DocumentId);
+
+            return Result.Failure<IReadOnlyCollection<ExtractedSamplingPointRequirement>>(
+                Error.Validation(
+                    "Knowledge.SamplingPointRequirements.EmptyExtraction",
+                    "No sampling point requirements were extracted; existing data was not changed."));
+        }
+
         logger.LogInformation(
             "Sampling point extraction completed. DocumentId: {DocumentId}, Count: {Count}",
             request.DocumentId,

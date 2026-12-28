@@ -1,4 +1,9 @@
 ﻿
+using EcoAI.Knowledge.Application.Abstractions.Persistence;
+using EcoAI.Knowledge.Application.DTOs;
+using EcoAI.Knowledge.Application.Features.RegulatoryData.GetDocumentRegulatoryData;
+using EcoAI.Knowledge.Application.Features.RegulatoryData.GetUltrafineParticleSamplingPoints;
+
 namespace EcoAI.Api.Controllers.Knowledge;
 
 /// <summary>
@@ -6,13 +11,13 @@ namespace EcoAI.Api.Controllers.Knowledge;
 /// and extracting regulatory knowledge documents.
 /// </summary>
 [Route(ApiEndpoints.Knowledge.Documents)]
-public sealed class KnowledgeImportController(ISender sender) : ApiController
+public sealed class KnowledgeImportController(ISender sender, IKnowledgeSourceRepository sourceRepository) : ApiController
 {
     [HttpGet]
     public async Task<ActionResult<PagedResult<KnowledgeDocumentDto>>> GetDocuments(
-        [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 20,
-        CancellationToken cancellationToken = default)
+    [FromQuery] int page = 1,
+    [FromQuery] int pageSize = 20,
+    CancellationToken cancellationToken = default)
     {
         var result = await sender.Send(
             new GetKnowledgeDocumentsQuery(page, pageSize),
@@ -24,8 +29,106 @@ public sealed class KnowledgeImportController(ISender sender) : ApiController
                 Result<PagedResult<KnowledgeDocumentDto>>.Failure(result.Error));
         }
 
+        var sources = await sourceRepository.GetAllAsync(cancellationToken);
+
+        var sourceNames = sources.ToDictionary(
+            x => x.BaseUrl.TrimEnd('/'),
+            x => x.Name,
+            StringComparer.OrdinalIgnoreCase);
+
+        var items = result.Value.Items
+     .Select(document =>
+     {
+         var dto = document.ToDto();
+         var sourceUrl = document.Source.TrimEnd('/');
+
+         var source = sources
+             .OrderByDescending(x => x.BaseUrl.Length)
+             .FirstOrDefault(x =>
+             {
+                 var baseUrl = x.BaseUrl.TrimEnd('/');
+
+                 return sourceUrl.Equals(
+                            baseUrl,
+                            StringComparison.OrdinalIgnoreCase)
+                        || sourceUrl.StartsWith(
+                            baseUrl + "/",
+                            StringComparison.OrdinalIgnoreCase);
+             });
+
+         return source is null
+             ? dto
+             : dto with { Source = source.Name };
+     })
+     .ToList();
+
+        var response = new PagedResult<KnowledgeDocumentDto>
+        {
+            Items = items,
+            Page = result.Value.Page,
+            PageSize = result.Value.PageSize,
+            TotalCount = result.Value.TotalCount
+        };
+
         return HandleResult(
-            Result<PagedResult<KnowledgeDocumentDto>>.Success(result.Value.ToDto()));
+            Result<PagedResult<KnowledgeDocumentDto>>.Success(response));
+    }
+    /// <summary>
+    /// Gets all regulatory data extracted from a knowledge document.
+    /// </summary>
+    [HttpGet("document/{documentId:guid}/regulatory-data")]
+    [ProducesResponseType(
+        typeof(DocumentRegulatoryDataDto),
+        StatusCodes.Status200OK)]
+    public async Task<ActionResult<DocumentRegulatoryDataDto>> GetDocumentRegulatoryData(
+        Guid documentId,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await sender.Send(
+            new GetDocumentRegulatoryDataQuery(documentId),
+            cancellationToken);
+
+        return HandleResult(result);
+    }
+    /// <summary>
+    /// Gets paginated ultrafine particle sampling point requirements for a knowledge document.
+    /// </summary>
+    [HttpGet("document/{documentId:guid}/ultrafine-particle-sampling-points")]
+    [ProducesResponseType(
+        typeof(PagedResult<UltrafineParticleSamplingPointRequirementDto>),
+        StatusCodes.Status200OK)]
+    public async Task<ActionResult<PagedResult<UltrafineParticleSamplingPointRequirementDto>>>
+        GetUltrafineParticleSamplingPoints(
+            Guid documentId,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 20,
+            CancellationToken cancellationToken = default)
+    {
+        var result = await sender.Send(
+            new GetUltrafineParticleSamplingPointsQuery(documentId, page, pageSize),
+            cancellationToken);
+
+        return HandleResult(result, x => x.ToDto());
+    }
+    /// <summary>
+    /// Gets paginated critical level sampling point requirements for a knowledge document.
+    /// </summary>
+    [HttpGet("document/{documentId:guid}/critical-level-sampling-points")]
+    [ProducesResponseType(
+        typeof(PagedResult<CriticalLevelSamplingPointRequirementDto>),
+        StatusCodes.Status200OK)]
+    public async Task<ActionResult<PagedResult<CriticalLevelSamplingPointRequirementDto>>>
+        GetCriticalLevelSamplingPoints(
+            Guid documentId,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 20,
+            CancellationToken cancellationToken = default)
+    {
+        var result = await sender.Send(
+            new GetCriticalLevelSamplingPointsQuery(documentId, page, pageSize),
+            cancellationToken);
+
+        return HandleResult(result, x => x.ToDto());
     }
     /// <summary>
     /// Gets paginated sampling point rules for a knowledge document.

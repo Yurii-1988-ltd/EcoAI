@@ -18,6 +18,9 @@ public interface IDocumentDataRepository<T>
     /// </summary>
     /// <param name="documentId">The source document identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
+    Task<IReadOnlyList<T>> GetByDocumentIdAsync(
+     Guid documentId,
+     CancellationToken cancellationToken = default);
     Task DeleteByDocumentIdAsync(
         Guid documentId,
         CancellationToken cancellationToken = default);

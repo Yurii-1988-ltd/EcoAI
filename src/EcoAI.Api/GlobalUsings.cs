@@ -19,5 +19,6 @@ global using EcoAI.Knowledge.Application.Mapping;
 global using EcoAI.Knowledge.Application.Features.RegulatoryData.GetAverageExposureSamplingPoints;
 global using EcoAI.Knowledge.Application.Features.RegulatoryData.GetRegulatoryStandards;
 global using EcoAI.Knowledge.Application.Features.RegulatoryData.GetSamplingPointRequirements;
+global using EcoAI.Knowledge.Application.Features.RegulatoryData.GetCriticalLevelSamplingPoints;
 
 

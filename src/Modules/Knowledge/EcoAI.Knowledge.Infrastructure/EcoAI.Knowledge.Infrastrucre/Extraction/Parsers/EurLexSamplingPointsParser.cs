@@ -31,12 +31,12 @@ internal sealed class EurLexSamplingPointsParser
     ];
 
     private static readonly Regex PopulationRangeRegex = new(
-        @"(?m)^\s*(?<min>\d[\d ]*)\s*[-–]\s*(?<max>\d[\d ]*)\s*$|^\s*(?<minOpen>\d[\d ]*)\s*\+\s*$",
+        @"(?<!\d)(?<min>\d{1,3}(?: \d{3})*|\d+)\s*[-–]\s*(?<max>\d{1,3}(?: \d{3})*|\d+)(?!\d)|(?<!\d)(?<minOpen>\d{1,3}(?: \d{3})*|\d+)\s*\+",
         RegexOptions.Compiled);
 
     private static readonly Regex OzonePopulationRegex = new(
-        @"(?m)^\s*<\s*(?<population>\d[\d ]*)\s*$",
-        RegexOptions.Compiled);
+     @"(?<!\d)<\s*(?<population>\d{1,3}(?: \d{3})*|\d+)(?!\d)",
+     RegexOptions.Compiled);
 
     private static readonly Regex NumberRegex = new(
         @"\d+",
@@ -293,18 +293,37 @@ internal sealed class EurLexSamplingPointsParser
         }
     }
 
-    private static int[] ExtractRowValues(string rowContent, int expectedCount)
+    private static int[] ExtractRowValues(
+    string rowContent,
+    int expectedCount)
     {
-        var cleaned = rowContent.Replace('|', ' ');
-        var matches = NumberRegex.Matches(cleaned);
+        var matches = NumberRegex.Matches(rowContent);
 
         if (matches.Count < expectedCount)
             return [];
 
-        return matches
-            .Take(expectedCount)
-            .Select(m => int.Parse(m.Value, CultureInfo.InvariantCulture))
-            .ToArray();
+        var values = new List<int>(expectedCount);
+
+        foreach (Match match in matches)
+        {
+            if (!int.TryParse(
+                    match.Value,
+                    NumberStyles.Integer,
+                    CultureInfo.InvariantCulture,
+                    out var value))
+            {
+                continue;
+            }
+
+            values.Add(value);
+
+            if (values.Count == expectedCount)
+                break;
+        }
+
+        return values.Count == expectedCount
+            ? values.ToArray()
+            : [];
     }
 
     private static ExtractedSamplingPointRequirement CreateRequirement(
@@ -337,36 +356,44 @@ internal sealed class EurLexSamplingPointsParser
 
     private static string ExtractAnnex(string content)
     {
-        const string startMarker =
-            "Minimum numbers of sampling points for fixed measurement";
+        const string startPattern =
+            @"ANNEX\s+III\s+Minimum\s+numbers\s+of\s+sampling\s+points\s+for\s+fixed\s+measurement";
 
-        var startIndex = content.IndexOf(
-            startMarker,
-            StringComparison.OrdinalIgnoreCase);
+        var startMatch = Regex.Match(
+            content,
+            startPattern,
+            RegexOptions.IgnoreCase);
 
-        if (startIndex < 0)
+        if (!startMatch.Success)
             return string.Empty;
 
         var endIndex = FindMarkerIndex(
             content,
             "ANNEX IV",
-            startIndex);
+            startMatch.Index);
 
         return endIndex < 0
-            ? content[startIndex..]
-            : content[startIndex..endIndex];
+            ? content[startMatch.Index..]
+            : content[startMatch.Index..endIndex];
     }
 
     private string? ExtractSection(
-        string content,
-        string tableName,
-        string startMarker,
-        string? endMarker)
+     string content,
+     string tableName,
+     string startMarker,
+     string? endMarker)
     {
         var start = FindMarkerIndex(content, startMarker, 0);
 
         if (start < 0)
+        {
+            _logger.LogWarning(
+                "Start marker '{StartMarker}' for {TableName} was not found.",
+                startMarker,
+                tableName);
+
             return null;
+        }
 
         var sectionStart = start + startMarker.Length;
 
@@ -378,9 +405,10 @@ internal sealed class EurLexSamplingPointsParser
         if (end < 0)
         {
             _logger.LogWarning(
-                "End marker '{EndMarker}' for {TableName} not found; reading to end of Annex slice.",
+                "End marker '{EndMarker}' for {TableName} was not found.",
                 endMarker,
                 tableName);
+
             return content[sectionStart..];
         }
 
@@ -388,21 +416,28 @@ internal sealed class EurLexSamplingPointsParser
     }
 
     private static int FindMarkerIndex(
-        string content,
-        string marker,
-        int startFrom)
+      string content,
+      string marker,
+      int startFrom)
     {
         if (startFrom < 0 || startFrom >= content.Length)
             return -1;
 
-        var escaped = Regex.Escape(marker);
-        var pattern = $@"(?m)(?:^|(?<=\n))\s*{escaped}(?=\s*(?:\r?$|:|\b))";
-        var match = Regex.Match(
-            content[startFrom..],
-            pattern,
-            RegexOptions.IgnoreCase);
+        var parts = Regex.Split(marker.Trim(), @"\s+");
 
-        return match.Success ? startFrom + match.Index : -1;
+        var pattern = $@"(?<![\p{{L}}\p{{N}}]){string.Join(@"\s+", parts.Select(Regex.Escape))}(?![\p{{L}}\p{{N}}])";
+
+        var regex = new Regex(
+            pattern,
+            RegexOptions.IgnoreCase | RegexOptions.Compiled,
+            TimeSpan.FromSeconds(2));
+
+        var match = regex.Match(
+            content,
+            startFrom,
+            content.Length - startFrom);
+
+        return match.Success ? match.Index : -1;
     }
 
     private static string NormalizeContent(string content)

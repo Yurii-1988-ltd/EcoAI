@@ -29,4 +29,7 @@ public interface IKnowledgeApiClient
 
     Task<bool> IsApiAvailableAsync(
         CancellationToken cancellationToken = default);
+    Task<DocumentRegulatoryDataDto?> GetDocumentRegulatoryDataAsync(
+    Guid documentId,
+    CancellationToken cancellationToken = default);
 }

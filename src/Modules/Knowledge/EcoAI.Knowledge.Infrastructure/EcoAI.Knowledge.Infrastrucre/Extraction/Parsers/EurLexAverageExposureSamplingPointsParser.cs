@@ -2,6 +2,7 @@
 using EcoAI.Knowledge.Application.Features.RegulatoryData;
 using EcoAI.Knowledge.Infrastrucre.Extraction.Constants.EurLex;
 using EcoAI.Knowledge.Infrastrucre.Extraction.Extensions;
+using System.Text.RegularExpressions;
 
 namespace EcoAI.Knowledge.Infrastrucre.Extraction.Parsers;
 
@@ -20,25 +21,37 @@ internal sealed class EurLexAverageExposureSamplingPointsParser
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(documentContent);
 
-        var sectionContent = documentContent.ExtractBetween(
-            EurLexAnnexIIIConstants.SectionBHeading,
-            EurLexAnnexIIIConstants.SectionCStartMarker);
+        var normalizedContent = Regex.Replace(
+            documentContent
+                .Replace('\u00A0', ' ')
+                .Replace('\u2009', ' ')
+                .Replace('\u202F', ' '),
+            @"\s+",
+            " ");
+
+        var sectionContent = FindSectionContent(normalizedContent);
 
         if (string.IsNullOrWhiteSpace(sectionContent))
         {
             return [];
         }
 
-        // Validate the normative conditions before creating records.
-        if (!sectionContent.ContainsPhrase(
-                EurLexAnnexIIIConstants.AverageExposureTerritorialUnitRequirement)
-            || !sectionContent.ContainsPhrase(
-                EurLexAnnexIIIConstants.AverageExposureMillionInhabitantsRequirement)
-            || !sectionContent.ContainsPhrase(
-                EurLexAnnexIIIConstants.AverageExposureCoincidenceCondition))
+        var hasPollutantScope =
+            (sectionContent.ContainsPhrase("PM2,5") ||
+             sectionContent.ContainsPhrase("PM2.5")) &&
+            (sectionContent.ContainsPhrase("NO2") ||
+             sectionContent.ContainsPhrase("nitrogen dioxide"));
+
+        if (!hasPollutantScope ||
+            !sectionContent.ContainsPhrase("average exposure"))
         {
             return [];
         }
+
+        var canCoincideWithSectionA =
+            sectionContent.ContainsPhrase("coincide") &&
+            (sectionContent.ContainsPhrase("Point A") ||
+             sectionContent.ContainsPhrase("Section A"));
 
         var requirements =
             new List<ExtractedAverageExposureSamplingPointRequirement>();
@@ -48,18 +61,22 @@ internal sealed class EurLexAverageExposureSamplingPointsParser
             pollutant: "PM2.5",
             requirementType: "PerAverageExposureTerritorialUnit",
             populationUnit: null,
-            applicabilityCondition: null);
+            applicabilityCondition: null,
+            canCoincideWithSectionA: canCoincideWithSectionA);
 
         AddRequirement(
             requirements,
             pollutant: "NO2",
             requirementType: "PerAverageExposureTerritorialUnit",
             populationUnit: null,
-            applicabilityCondition: null);
+            applicabilityCondition: null,
+            canCoincideWithSectionA: canCoincideWithSectionA);
 
-        // The population requirement applies to urban areas exceeding 100,000 inhabitants.
-        if (sectionContent.ContainsPhrase(
-                EurLexAnnexIIIConstants.AverageExposureUrbanAreaCondition))
+        var hasMillionInhabitantsRequirement =
+            sectionContent.ContainsPhrase("million inhabitants") &&
+            Regex.IsMatch(sectionContent, @"100(?:\s|,)*000");
+
+        if (hasMillionInhabitantsRequirement)
         {
             AddRequirement(
                 requirements,
@@ -67,7 +84,8 @@ internal sealed class EurLexAverageExposureSamplingPointsParser
                 requirementType: "PerMillionInhabitants",
                 populationUnit: "1 million inhabitants",
                 applicabilityCondition:
-                    "Urban areas with more than 100,000 inhabitants");
+                    "Urban areas with more than 100,000 inhabitants",
+                canCoincideWithSectionA);
 
             AddRequirement(
                 requirements,
@@ -75,10 +93,51 @@ internal sealed class EurLexAverageExposureSamplingPointsParser
                 requirementType: "PerMillionInhabitants",
                 populationUnit: "1 million inhabitants",
                 applicabilityCondition:
-                    "Urban areas with more than 100,000 inhabitants");
+                    "Urban areas with more than 100,000 inhabitants",
+                canCoincideWithSectionA);
         }
 
         return requirements;
+    }
+
+    private static string? FindSectionContent(string content)
+    {
+        var startPattern = Regex.Escape(
+            EurLexAnnexIIIConstants.SectionBHeading);
+        var endPattern = Regex.Escape(
+            EurLexAnnexIIIConstants.SectionCStartMarker);
+        var startMatches = Regex.Matches(
+            content,
+            startPattern,
+            RegexOptions.IgnoreCase);
+
+        foreach (Match startMatch in startMatches)
+        {
+            var contentStart = startMatch.Index + startMatch.Length;
+            var endMatch = Regex.Match(
+                content[contentStart..],
+                endPattern,
+                RegexOptions.IgnoreCase);
+
+            if (!endMatch.Success)
+                continue;
+
+            var candidate = content[
+                contentStart..(contentStart + endMatch.Index)];
+            var hasPollutantScope =
+                (candidate.ContainsPhrase("PM2,5") ||
+                 candidate.ContainsPhrase("PM2.5")) &&
+                (candidate.ContainsPhrase("NO2") ||
+                 candidate.ContainsPhrase("nitrogen dioxide"));
+
+            if (hasPollutantScope &&
+                candidate.ContainsPhrase("average exposure"))
+            {
+                return candidate;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>
@@ -89,7 +148,8 @@ internal sealed class EurLexAverageExposureSamplingPointsParser
         string pollutant,
         string requirementType,
         string? populationUnit,
-        string? applicabilityCondition)
+        string? applicabilityCondition,
+        bool canCoincideWithSectionA)
     {
         requirements.Add(
             new ExtractedAverageExposureSamplingPointRequirement(
@@ -98,7 +158,7 @@ internal sealed class EurLexAverageExposureSamplingPointsParser
                 MinimumSamplingPoints: 1,
                 PopulationUnit: populationUnit,
                 ApplicabilityCondition: applicabilityCondition,
-                CanCoincideWithSectionA: true,
+                CanCoincideWithSectionA: canCoincideWithSectionA,
                 SourceDocument: EurLexAnnexIIIConstants.SourceDocument,
                 Annex: EurLexAnnexIIIConstants.Annex,
                 Section: EurLexAnnexIIIConstants.SectionB,

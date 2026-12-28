@@ -22,6 +22,32 @@ internal sealed class KnowledgeApiClient(HttpClient httpClient)
 
         return result ?? new PagedResult<KnowledgeDocumentDto>();
     }
+    public async Task<DocumentRegulatoryDataDto?> GetDocumentRegulatoryDataAsync(
+    Guid documentId,
+    CancellationToken cancellationToken = default)
+    {
+        var response = await httpClient.GetAsync(
+            ApiEndpoints.Knowledge.DocumentRegulatoryData(documentId),
+            cancellationToken);
+
+        response.EnsureSuccessStatusCode();
+
+        var json = await response.Content.ReadAsStringAsync(cancellationToken);
+
+        Console.WriteLine($"Regulatory data response: {json.Length} characters");
+
+        var result = System.Text.Json.JsonSerializer.Deserialize<DocumentRegulatoryDataDto>(
+            json,
+            new System.Text.Json.JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            });
+
+        Console.WriteLine(
+            $"Regulatory standards count: {result?.RegulatoryStandards?.Count ?? -1}");
+
+        return result;
+    }
 
     public async Task<IReadOnlyList<KnowledgeSourceDto>> GetSourcesAsync(
         CancellationToken cancellationToken = default)

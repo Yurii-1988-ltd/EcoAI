@@ -28,4 +28,16 @@ internal abstract class DocumentDataRepository<T>(
 
         context.Set<T>().RemoveRange(entities);
     }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<T>> GetByDocumentIdAsync(
+        Guid documentId,
+        CancellationToken cancellationToken = default)
+    {
+        return await context.Set<T>()
+            .AsNoTracking()
+            .Where(x => EF.Property<Guid>(x, "DocumentId") == documentId)
+            .OrderBy(x => EF.Property<Guid>(x, "Id"))
+            .ToListAsync(cancellationToken);
+    }
 }

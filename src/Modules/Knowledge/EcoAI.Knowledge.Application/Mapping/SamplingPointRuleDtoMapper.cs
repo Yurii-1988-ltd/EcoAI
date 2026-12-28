@@ -33,7 +33,7 @@ public static class SamplingPointRuleDtoMapper
     /// <summary>
     /// Maps a collection of sampling point rules to DTOs.
     /// </summary>
-    public static IReadOnlyCollection<SamplingPointRuleDto> ToDto(
+    public static IReadOnlyList<SamplingPointRuleDto> ToDto(
         this IReadOnlyCollection<SamplingPointRule> rules)
     {
         return rules.Select(ToDto).ToList();

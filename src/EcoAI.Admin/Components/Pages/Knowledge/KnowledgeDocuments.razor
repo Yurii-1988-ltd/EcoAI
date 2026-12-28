@@ -2,56 +2,141 @@
 
 @using EcoAI.Admin.Contracts
 @using MudBlazor
+
 @inject IKnowledgeApiClient KnowledgeApiClient
 
-<PageTitle>База знаний</PageTitle>
+<PageTitle>Документи бази знань</PageTitle>
 
-<MudText Typo="Typo.h5" Class="mb-4">
-    Документи бази знань
-</MudText>
+<MudContainer MaxWidth="MaxWidth.False" Class="pa-4">
 
-<MudDataGrid T="KnowledgeDocumentDto"
-             ServerData="LoadServerData"
-             RowsPerPage="20"
-             LoadingProgressColor="Color.Primary"
-             Hover="true"
-             Dense="true"
-             Striped="true"
-             Bordered="true">
+    <MudStack Row="true"
+              AlignItems="AlignItems.Center"
+              Justify="Justify.SpaceBetween"
+              Class="mb-6">
 
-    <Columns>
-        <PropertyColumn Property="x => x.Title" Title="Назва" />
-        <PropertyColumn Property="x => x.Source" Title="Джерело" />
-        <PropertyColumn Property="x => x.ExternalDocumentId" Title="Зовнішній ID" />
+        <div>
+            <MudText Typo="Typo.h5" GutterBottom="true">
+                Документи бази знань
+            </MudText>
 
-        <TemplateColumn Title="Вміст">
-            <CellTemplate>
-                @if (context.Item.HasContent)
-                {
-                    <MudIcon Icon="@Icons.Material.Filled.CheckCircle"
-                             Color="Color.Success" />
-                }
-                else
-                {
-                    <MudIcon Icon="@Icons.Material.Filled.RemoveCircleOutline"
-                             Color="Color.Default" />
-                }
-            </CellTemplate>
-        </TemplateColumn>
+            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                Нормативні документи та матеріали, що використовуються
+                для формування бази знань EcoAI.
+            </MudText>
+        </div>
 
-        <PropertyColumn Property="x => x.CreatedAtUtc"
-                        Title="Створено"
-                        Format="dd.MM.yyyy HH:mm" />
-    </Columns>
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Primary"
+                   StartIcon="@Icons.Material.Filled.Refresh"
+                   OnClick="RefreshAsync">
+            Оновити
+        </MudButton>
 
-    <PagerContent>
-        <MudDataGridPager T="KnowledgeDocumentDto"
-                          PageSizeOptions="@(new int[] { 20, 50, 100 })" />
-    </PagerContent>
+    </MudStack>
 
-</MudDataGrid>
+    <MudPaper Elevation="1" Class="pa-4">
+
+        <MudDataGrid T="KnowledgeDocumentDto"
+                     @ref="_grid"
+                     ServerData="LoadServerData"
+                     RowsPerPage="20"
+                     LoadingProgressColor="Color.Primary"
+                     Hover="true"
+                     Dense="true"
+                     Striped="true"
+                     Elevation="0">
+
+            <Columns>
+
+                <PropertyColumn Property="x => x.Title"
+                                Title="Назва"
+                                Sortable="false">
+                    <CellTemplate>
+                        <MudStack Spacing="1">
+                            <MudLink Href="@($"/knowledge/documents/{context.Item.Id}")"
+                                     Typo="Typo.body2"
+                                     Class="fw-bold">
+                                @context.Item.Title
+                            </MudLink>
+
+                            @if (!string.IsNullOrWhiteSpace(context.Item.Description))
+                            {
+                                <MudText Typo="Typo.caption"
+                                         Color="Color.Secondary">
+                                    @context.Item.Description
+                                </MudText>
+                            }
+                        </MudStack>
+                    </CellTemplate>
+                </PropertyColumn>
+
+                <PropertyColumn Property="x => x.Source"
+                                Title="Джерело"
+                                Sortable="false" />
+
+                <TemplateColumn Title="Зовнішній ID">
+                    <CellTemplate>
+                        @if (!string.IsNullOrWhiteSpace(context.Item.ExternalDocumentId))
+                        {
+                            <MudText Typo="Typo.body2">
+                                @context.Item.ExternalDocumentId
+                            </MudText>
+                        }
+                        else
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                —
+                            </MudText>
+                        }
+                    </CellTemplate>
+                </TemplateColumn>
+
+                <TemplateColumn Title="Вміст" Sortable="false">
+                    <CellTemplate>
+                        @if (context.Item.HasContent)
+                        {
+                            <MudChip T="string"
+                                     Size="Size.Small"
+                                     Color="Color.Success"
+                                     Variant="Variant.Outlined"
+                                     Icon="@Icons.Material.Filled.CheckCircle">
+                                Завантажено
+                            </MudChip>
+                        }
+                        else
+                        {
+                            <MudChip T="string"
+                                     Size="Size.Small"
+                                     Color="Color.Warning"
+                                     Variant="Variant.Outlined"
+                                     Icon="@Icons.Material.Filled.Pending">
+                                Відсутній
+                            </MudChip>
+                        }
+                    </CellTemplate>
+                </TemplateColumn>
+
+                <PropertyColumn Property="x => x.CreatedAtUtc"
+                                Title="Створено"
+                                Format="dd.MM.yyyy HH:mm"
+                                Sortable="false" />
+
+            </Columns>
+
+            <PagerContent>
+                <MudDataGridPager T="KnowledgeDocumentDto"
+                                  PageSizeOptions="@(new int[] { 20, 50, 100 })" />
+            </PagerContent>
+
+        </MudDataGrid>
+
+    </MudPaper>
+
+</MudContainer>
 
 @code {
+    private MudDataGrid<KnowledgeDocumentDto>? _grid;
+
     private async Task<GridData<KnowledgeDocumentDto>> LoadServerData(
         GridState<KnowledgeDocumentDto> state,
         CancellationToken cancellationToken)
@@ -66,5 +151,13 @@
             Items = result.Items,
             TotalItems = result.TotalCount
         };
+    }
+
+    private async Task RefreshAsync()
+    {
+        if (_grid is not null)
+        {
+            await _grid.ReloadServerData();
+        }
     }
 }

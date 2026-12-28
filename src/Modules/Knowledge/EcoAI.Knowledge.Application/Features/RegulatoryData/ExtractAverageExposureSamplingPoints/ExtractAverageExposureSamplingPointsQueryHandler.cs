@@ -42,6 +42,14 @@ internal sealed class ExtractAverageExposureSamplingPointsQueryHandler(
             document.Content,
             cancellationToken);
 
+        if (requirements.Count == 0)
+        {
+            return Result.Failure<IReadOnlyCollection<ExtractedAverageExposureSamplingPointRequirement>>(
+                Error.Validation(
+                    "Knowledge.AverageExposureSamplingPoints.EmptyExtraction",
+                    "No average exposure sampling point requirements were extracted; existing data was not changed."));
+        }
+
         var entities = AverageExposureSamplingPointRequirementMapper.Map(
             requirements,
             document.Id,
