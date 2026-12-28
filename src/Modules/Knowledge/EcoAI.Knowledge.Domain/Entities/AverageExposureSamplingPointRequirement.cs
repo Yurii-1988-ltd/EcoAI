@@ -101,23 +101,25 @@ public sealed class AverageExposureSamplingPointRequirement : Entity
     /// <param name="extractionVersion">The version of the extraction logic.</param>
     /// <returns>A new instance of <see cref="AverageExposureSamplingPointRequirement"/>.</returns>
     public static Result<AverageExposureSamplingPointRequirement> Create(
-     Guid documentId,
-     string pollutant,
-     string requirementType,
-     int minimumSamplingPoints,
-     string? populationUnit,
-     string? applicabilityCondition,
-     bool canCoincideWithSectionA,
-     string sourceDocument,
-     string annex,
-     string section,
-     string point,
-     DateTime extractedAtUtc,
-     string extractionVersion)
+    Guid documentId,
+    string pollutant,
+    string requirementType,
+    int minimumSamplingPoints,
+    string? populationUnit,
+    string? applicabilityCondition,
+    bool canCoincideWithSectionA,
+    string sourceDocument,
+    string annex,
+    string section,
+    string point,
+    DateTime extractedAtUtc,
+    string extractionVersion)
     {
         if (documentId == Guid.Empty)
+        {
             return Result.Failure<AverageExposureSamplingPointRequirement>(
                 Error.EmptyGuid());
+        }
 
         return Result.Success(new AverageExposureSamplingPointRequirement
         {

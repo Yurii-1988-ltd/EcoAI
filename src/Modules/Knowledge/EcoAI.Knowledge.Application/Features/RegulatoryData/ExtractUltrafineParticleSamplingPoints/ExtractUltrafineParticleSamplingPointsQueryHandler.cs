@@ -1,5 +1,4 @@
-﻿
-namespace EcoAI.Knowledge.Application.Features.RegulatoryData.ExtractUltrafineParticleSamplingPoints;
+﻿namespace EcoAI.Knowledge.Application.Features.RegulatoryData.ExtractUltrafineParticleSamplingPoints;
 
 /// <summary>
 /// Handles extraction and persistence of Annex III, Section D UFP sampling point requirements.
@@ -43,11 +42,17 @@ internal sealed class ExtractUltrafineParticleSamplingPointsQueryHandler(
             requirements,
             document.Id);
 
+        if (entities.IsFailure)
+        {
+            return Result.Failure<IReadOnlyCollection<ExtractedUltrafineParticleSamplingPointRequirement>>(
+                entities.Error);
+        }
+
         await repository.DeleteByDocumentIdAsync(
             document.Id,
             cancellationToken);
 
-        repository.AddRange(entities);
+        repository.AddRange(entities.Value);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 

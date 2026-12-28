@@ -1,6 +1,4 @@
-﻿using EcoAI.Knowledge.Application.Features.RegulatoryData.ExtractSectionCSamplingPoints;
-using EcoAI.Knowledge.Application.Features.RegulatoryData.ExtractUltrafineParticleSamplingPoints;
-
+﻿
 namespace EcoAI.Api.Controllers.Knowledge;
 
 /// <summary>
@@ -10,9 +8,6 @@ namespace EcoAI.Api.Controllers.Knowledge;
 [Route(ApiEndpoints.Knowledge.Documents)]
 public sealed class KnowledgeImportController(ISender sender) : ApiController
 {
-    /// <summary>
-    /// Gets a paginated list of knowledge documents.
-    /// </summary>
     [HttpGet]
     public async Task<ActionResult<PagedResult<KnowledgeDocumentDto>>> GetDocuments(
         [FromQuery] int page = 1,
@@ -23,9 +18,96 @@ public sealed class KnowledgeImportController(ISender sender) : ApiController
             new GetKnowledgeDocumentsQuery(page, pageSize),
             cancellationToken);
 
+        if (result.IsFailure)
+        {
+            return HandleResult(
+                Result<PagedResult<KnowledgeDocumentDto>>.Failure(result.Error));
+        }
+
         return HandleResult(
-            Result<PagedResult<KnowledgeDocumentDto>>.Success(
+            Result<PagedResult<KnowledgeDocumentDto>>.Success(result.Value.ToDto()));
+    }
+    /// <summary>
+    /// Gets paginated sampling point rules for a knowledge document.
+    /// </summary>
+    [HttpGet("document/{documentId:guid}/sampling-point-rules")]
+    public async Task<ActionResult<PagedResult<SamplingPointRuleDto>>> GetSamplingPointRules(
+        Guid documentId,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await sender.Send(
+            new GetSamplingPointRulesQuery(documentId, page, pageSize),
+            cancellationToken);
+
+        if (result.IsFailure)
+        {
+            return HandleResult(
+                Result<PagedResult<SamplingPointRuleDto>>.Failure(result.Error));
+        }
+
+        return HandleResult(
+            Result<PagedResult<SamplingPointRuleDto>>.Success(
                 result.Value.ToDto()));
+    }
+    /// <summary>
+    /// Gets paginated regulatory standards extracted from a knowledge document.
+    /// </summary>
+    [HttpGet("document/{documentId:guid}/regulatory-standards")]
+    [ProducesResponseType(typeof(PagedResult<RegulatoryStandardDto>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<PagedResult<RegulatoryStandardDto>>> GetRegulatoryStandards(
+        Guid documentId,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await sender.Send(
+            new GetRegulatoryStandardsQuery(documentId, page, pageSize),
+            cancellationToken);
+
+        return HandleResult(result, x => x.ToDto());
+    }
+
+    /// <summary>
+    /// Gets paginated quantitative sampling point requirements for a knowledge document.
+    /// </summary>
+    [HttpGet("document/{documentId:guid}/sampling-point-requirements")]
+    [ProducesResponseType(
+        typeof(PagedResult<SamplingPointRequirementDto>),
+        StatusCodes.Status200OK)]
+    public async Task<ActionResult<PagedResult<SamplingPointRequirementDto>>> GetSamplingPointRequirements(
+        Guid documentId,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await sender.Send(
+            new GetSamplingPointRequirementsQuery(documentId, page, pageSize),
+            cancellationToken);
+
+        return HandleResult(result, x => x.ToDto());
+    }
+
+    /// <summary>
+    /// Gets paginated average exposure sampling point requirements for a knowledge document.
+    /// </summary>
+    [HttpGet("document/{documentId:guid}/average-exposure-sampling-points")]
+    [ProducesResponseType(
+        typeof(PagedResult<AverageExposureSamplingPointRequirementDto>),
+        StatusCodes.Status200OK)]
+    public async Task<ActionResult<PagedResult<AverageExposureSamplingPointRequirementDto>>>
+        GetAverageExposureSamplingPoints(
+            Guid documentId,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 20,
+            CancellationToken cancellationToken = default)
+    {
+        var result = await sender.Send(
+            new GetAverageExposureSamplingPointsQuery(documentId, page, pageSize),
+            cancellationToken);
+
+        return HandleResult(result, x => x.ToDto());
     }
 
     /// <summary>
@@ -147,4 +229,5 @@ public sealed class KnowledgeImportController(ISender sender) : ApiController
 
         return HandleResult(result);
     }
+
 }

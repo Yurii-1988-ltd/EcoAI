@@ -100,7 +100,7 @@ public sealed class SamplingPointRequirement : Entity
     /// <summary>
     /// Gets the version of the extraction logic used to produce this record.
     /// </summary>
-    public  string ExtractionVersion { get; private set; }
+    public string ExtractionVersion { get; private set; } = null!;
 
     /// <summary>
     /// Creates a new sampling point requirement extracted from a knowledge document.
@@ -123,7 +123,28 @@ public sealed class SamplingPointRequirement : Entity
     /// <param name="extractedAtUtc">The UTC date and time when the requirement was extracted.</param>
     /// <param name="extractionVersion">The version of the extraction logic.</param>
     /// <returns>A new instance of <see cref="SamplingPointRequirement"/>.</returns>
-    public static SamplingPointRequirement Create(
+    /// <summary>
+    /// Creates a new sampling point requirement extracted from a knowledge document.
+    /// </summary>
+    /// <param name="documentId">The identifier of the source knowledge document.</param>
+    /// <param name="measurementType">The type of measurement.</param>
+    /// <param name="pollutantGroup">The group of pollutants to which the requirement applies.</param>
+    /// <param name="populationRange">The applicable population range.</param>
+    /// <param name="minimumPopulationThousands">The minimum population threshold in thousands, if specified.</param>
+    /// <param name="maximumPopulationThousands">The maximum population threshold in thousands, if specified.</param>
+    /// <param name="minimumSamplingPoints">The minimum required number of sampling points, if specified.</param>
+    /// <param name="reductionPercentage">The permitted percentage reduction, if applicable.</param>
+    /// <param name="additionalSamplingPointRule">Additional sampling point rules, if specified.</param>
+    /// <param name="sourceDocument">The title or identifier of the source regulatory document.</param>
+    /// <param name="annex">The annex containing the requirement.</param>
+    /// <param name="section">The section containing the requirement.</param>
+    /// <param name="point">The point containing the requirement.</param>
+    /// <param name="table">The table containing the requirement.</param>
+    /// <param name="additionalCondition">Additional conditions or clarifications, if specified.</param>
+    /// <param name="extractedAtUtc">The UTC date and time when the requirement was extracted.</param>
+    /// <param name="extractionVersion">The version of the extraction logic.</param>
+    /// <returns>A result containing the created requirement or an error.</returns>
+    public static Result<SamplingPointRequirement> Create(
         Guid documentId,
         string measurementType,
         string pollutantGroup,
@@ -140,9 +161,13 @@ public sealed class SamplingPointRequirement : Entity
         string table,
         string? additionalCondition,
         DateTime extractedAtUtc,
-         string extractionVersion)
+        string extractionVersion)
     {
-        return new SamplingPointRequirement
+        if (documentId == Guid.Empty)
+            return Result.Failure<SamplingPointRequirement>(
+                Error.EmptyGuid());
+
+        return Result.Success(new SamplingPointRequirement
         {
             DocumentId = documentId,
             MeasurementType = measurementType,
@@ -161,6 +186,6 @@ public sealed class SamplingPointRequirement : Entity
             AdditionalCondition = additionalCondition,
             ExtractedAtUtc = extractedAtUtc,
             ExtractionVersion = extractionVersion
-        };
+        });
     }
 }

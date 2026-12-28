@@ -1,6 +1,4 @@
-﻿
-
-namespace EcoAI.Knowledge.Application.Mapping;
+﻿namespace EcoAI.Knowledge.Application.Mapping;
 
 /// <summary>
 /// Maps extracted ultrafine particle sampling point requirements to domain entities.
@@ -14,13 +12,16 @@ internal static class UltrafineParticleSamplingPointRequirementMapper
     /// </summary>
     /// <param name="requirements">The extracted requirements.</param>
     /// <param name="documentId">The source knowledge document identifier.</param>
-    /// <returns>A collection of ultrafine particle sampling point requirement entities.</returns>
-    public static IReadOnlyCollection<UltrafineParticleSamplingPointRequirement> Map(
+    /// <returns>A result containing the mapped entities or an error.</returns>
+    public static Result<IReadOnlyCollection<UltrafineParticleSamplingPointRequirement>> Map(
         IEnumerable<ExtractedUltrafineParticleSamplingPointRequirement> requirements,
         Guid documentId)
     {
-        return requirements
-            .Select(requirement => UltrafineParticleSamplingPointRequirement.Create(
+        var entities = new List<UltrafineParticleSamplingPointRequirement>();
+
+        foreach (var requirement in requirements)
+        {
+            var result = UltrafineParticleSamplingPointRequirement.Create(
                 documentId: documentId,
                 requirementType: requirement.RequirementType,
                 pollutant: requirement.Pollutant,
@@ -37,7 +38,18 @@ internal static class UltrafineParticleSamplingPointRequirementMapper
                 annex: requirement.Annex,
                 section: requirement.Section,
                 point: requirement.Point,
-                extractionVersion: ExtractionVersion))
-            .ToList();
+                extractionVersion: ExtractionVersion);
+
+            if (result.IsFailure)
+            {
+                return Result.Failure<IReadOnlyCollection<UltrafineParticleSamplingPointRequirement>>(
+                    result.Error);
+            }
+
+            entities.Add(result.Value);
+        }
+
+        return Result.Success<IReadOnlyCollection<UltrafineParticleSamplingPointRequirement>>(
+            entities);
     }
 }

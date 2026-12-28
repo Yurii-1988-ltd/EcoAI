@@ -81,7 +81,7 @@ public sealed class CriticalLevelSamplingPointRequirement : Entity
     /// <summary>
     /// Gets the version of the extraction logic used to produce this record.
     /// </summary>
-    public  string ExtractionVersion { get; private set; }
+    public string ExtractionVersion { get; private set; } = null!;
 
     /// <summary>
     /// Creates a new critical level sampling point requirement.
@@ -100,7 +100,24 @@ public sealed class CriticalLevelSamplingPointRequirement : Entity
     /// <param name="extractedAtUtc">The UTC date and time when the requirement was extracted.</param>
     /// <param name="extractionVersion">The version of the extraction logic.</param>
     /// <returns>A new instance of <see cref="CriticalLevelSamplingPointRequirement"/>.</returns>
-    public static CriticalLevelSamplingPointRequirement Create(
+    /// <summary>
+    /// Creates a new critical level sampling point requirement.
+    /// </summary>
+    /// <param name="documentId">The identifier of the source knowledge document.</param>
+    /// <param name="requirementType">The type of requirement.</param>
+    /// <param name="pollutantGroup">The applicable pollutant group, if specified.</param>
+    /// <param name="areaPerSamplingPointKm2">The area represented by each sampling point in square kilometres, if specified.</param>
+    /// <param name="applicabilityCondition">The condition under which the requirement applies, if specified.</param>
+    /// <param name="assessmentCondition">The assessment condition, if specified.</param>
+    /// <param name="specialCondition">Additional specific conditions, if specified.</param>
+    /// <param name="sourceDocument">The title or identifier of the source regulatory document.</param>
+    /// <param name="annex">The annex containing the requirement.</param>
+    /// <param name="section">The section containing the requirement.</param>
+    /// <param name="point">The point containing the requirement.</param>
+    /// <param name="extractedAtUtc">The UTC date and time when the requirement was extracted.</param>
+    /// <param name="extractionVersion">The version of the extraction logic.</param>
+    /// <returns>A result containing the new instance or an error.</returns>
+    public static Result<CriticalLevelSamplingPointRequirement> Create(
         Guid documentId,
         string requirementType,
         string? pollutantGroup,
@@ -113,9 +130,15 @@ public sealed class CriticalLevelSamplingPointRequirement : Entity
         string section,
         string point,
         DateTime extractedAtUtc,
-         string extractionVersion)
+        string extractionVersion)
     {
-        return new CriticalLevelSamplingPointRequirement
+        if (documentId == Guid.Empty)
+        {
+            return Result.Failure<CriticalLevelSamplingPointRequirement>(
+                Error.EmptyGuid());
+        }
+
+        return Result.Success(new CriticalLevelSamplingPointRequirement
         {
             DocumentId = documentId,
             RequirementType = requirementType,
@@ -130,6 +153,6 @@ public sealed class CriticalLevelSamplingPointRequirement : Entity
             Point = point,
             ExtractedAtUtc = extractedAtUtc,
             ExtractionVersion = extractionVersion
-        };
+        });
     }
 }

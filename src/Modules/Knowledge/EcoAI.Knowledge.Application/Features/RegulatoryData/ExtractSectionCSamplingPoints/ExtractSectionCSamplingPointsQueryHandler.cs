@@ -1,5 +1,4 @@
-﻿
-namespace EcoAI.Knowledge.Application.Features.RegulatoryData.ExtractSectionCSamplingPoints;
+﻿namespace EcoAI.Knowledge.Application.Features.RegulatoryData.ExtractSectionCSamplingPoints;
 
 /// <summary>
 /// Handles extraction and persistence of Annex III, Section C sampling point requirements.
@@ -44,11 +43,17 @@ internal sealed class ExtractSectionCSamplingPointsQueryHandler(
             document.Id,
             DateTime.UtcNow);
 
+        if (entities.IsFailure)
+        {
+            return Result.Failure<IReadOnlyCollection<ExtractedCriticalLevelSamplingPointRequirement>>(
+                entities.Error);
+        }
+
         await repository.DeleteByDocumentIdAsync(
             document.Id,
             cancellationToken);
 
-        repository.AddRange(entities);
+        repository.AddRange(entities.Value);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 

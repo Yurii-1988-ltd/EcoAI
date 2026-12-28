@@ -123,7 +123,29 @@ public sealed class UltrafineParticleSamplingPointRequirement : Entity
     /// <param name="point">The optional point reference.</param>
     /// <param name="extractionVersion">The extraction logic version.</param>
     /// <returns>A new <see cref="UltrafineParticleSamplingPointRequirement"/> instance.</returns>
-    public static UltrafineParticleSamplingPointRequirement Create(
+    /// <summary>
+    /// Creates a new ultrafine particle sampling point requirement.
+    /// </summary>
+    /// <param name="documentId">The source knowledge document identifier.</param>
+    /// <param name="requirementType">The type of the requirement.</param>
+    /// <param name="pollutant">The pollutant covered by the requirement.</param>
+    /// <param name="minimumSamplingPoints">The minimum number of sampling points.</param>
+    /// <param name="populationPerSamplingPoint">The population represented by each sampling point.</param>
+    /// <param name="minimumPopulationThreshold">The minimum population threshold.</param>
+    /// <param name="canCoincideWithParticulateMatterOrNitrogenDioxide">
+    /// Whether the sampling point can coincide with a particulate matter or nitrogen dioxide sampling point.
+    /// </param>
+    /// <param name="locationCondition">The location condition.</param>
+    /// <param name="exclusionCondition">The optional exclusion condition.</param>
+    /// <param name="measurementCondition">The measurement condition.</param>
+    /// <param name="sitingCondition">The siting condition.</param>
+    /// <param name="sourceDocument">The source document title.</param>
+    /// <param name="annex">The annex containing the requirement.</param>
+    /// <param name="section">The section containing the requirement.</param>
+    /// <param name="point">The optional point reference.</param>
+    /// <param name="extractionVersion">The extraction logic version.</param>
+    /// <returns>A result containing the new instance or an error.</returns>
+    public static Result<UltrafineParticleSamplingPointRequirement> Create(
         Guid documentId,
         string requirementType,
         string pollutant,
@@ -141,7 +163,13 @@ public sealed class UltrafineParticleSamplingPointRequirement : Entity
         string? point,
         string extractionVersion)
     {
-        return new UltrafineParticleSamplingPointRequirement
+        if (documentId == Guid.Empty)
+        {
+            return Result.Failure<UltrafineParticleSamplingPointRequirement>(
+                Error.EmptyGuid());
+        }
+
+        return Result.Success(new UltrafineParticleSamplingPointRequirement
         {
             DocumentId = documentId,
             RequirementType = requirementType,
@@ -161,6 +189,6 @@ public sealed class UltrafineParticleSamplingPointRequirement : Entity
             Point = point,
             ExtractedAtUtc = DateTime.UtcNow,
             ExtractionVersion = extractionVersion
-        };
+        });
     }
 }

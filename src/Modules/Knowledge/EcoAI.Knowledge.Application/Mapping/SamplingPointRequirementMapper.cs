@@ -15,14 +15,17 @@ internal static class SamplingPointRequirementMapper
     /// <param name="requirements">The extracted requirements.</param>
     /// <param name="documentId">The source document identifier.</param>
     /// <param name="extractedAtUtc">The UTC extraction timestamp.</param>
-    /// <returns>A collection of sampling point requirement entities.</returns>
-    public static IReadOnlyCollection<SamplingPointRequirement> Map(
+    /// <returns>A result containing the mapped entities or an error.</returns>
+    public static Result<IReadOnlyCollection<SamplingPointRequirement>> Map(
         IEnumerable<ExtractedSamplingPointRequirement> requirements,
         Guid documentId,
         DateTime extractedAtUtc)
     {
-        return requirements
-            .Select(requirement => SamplingPointRequirement.Create(
+        var entities = new List<SamplingPointRequirement>();
+
+        foreach (var requirement in requirements)
+        {
+            var result = SamplingPointRequirement.Create(
                 documentId: documentId,
                 measurementType: requirement.MeasurementType,
                 pollutantGroup: requirement.PollutantGroup,
@@ -39,7 +42,17 @@ internal static class SamplingPointRequirementMapper
                 table: requirement.Table,
                 additionalCondition: requirement.AdditionalCondition,
                 extractedAtUtc: extractedAtUtc,
-                extractionVersion: ExtractionVersion))
-            .ToList();
+                extractionVersion: ExtractionVersion);
+
+            if (result.IsFailure)
+            {
+                return Result.Failure<IReadOnlyCollection<SamplingPointRequirement>>(
+                    result.Error);
+            }
+
+            entities.Add(result.Value);
+        }
+
+        return Result.Success<IReadOnlyCollection<SamplingPointRequirement>>(entities);
     }
 }

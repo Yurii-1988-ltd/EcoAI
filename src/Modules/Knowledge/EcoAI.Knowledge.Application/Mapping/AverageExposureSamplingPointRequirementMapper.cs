@@ -1,6 +1,4 @@
-﻿using EcoAI.Domain;
-using EcoAI.Knowledge.Application.Features.RegulatoryData.ExtractAverageExposureSamplingPoints;
-using EcoAI.Knowledge.Domain.Entities;
+﻿
 
 namespace EcoAI.Knowledge.Application.Mapping;
 
@@ -43,10 +41,10 @@ internal static class AverageExposureSamplingPointRequirementMapper
                 extractionVersion: ExtractionVersion);
 
             if (result.IsFailure)
+            {
                 return Result.Failure<IReadOnlyCollection<AverageExposureSamplingPointRequirement>>(
                     result.Error);
-
-            entities.Add(result.Value);
+            }
         }
 
         return Result.Success<IReadOnlyCollection<AverageExposureSamplingPointRequirement>>(

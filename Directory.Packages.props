@@ -18,7 +18,6 @@
     <PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.16" />
 	  <PackageVersion Include="Microsoft.Extensions.Validation" Version="10.0.16" />
 	  <PackageVersion Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.16" />
-	  <PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.16" />
 
     <!-- Application -->
     <PackageVersion Include="MediatR" Version="15.0.0" />

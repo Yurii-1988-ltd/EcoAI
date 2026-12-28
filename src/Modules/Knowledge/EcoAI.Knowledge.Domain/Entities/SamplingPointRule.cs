@@ -75,7 +75,7 @@ public sealed class SamplingPointRule : Entity
     /// <summary>
     /// Gets the version of the extraction logic used to produce this record.
     /// </summary>
-    public  string ExtractionVersion { get; private set; }
+    public string ExtractionVersion { get; private set; } = null!;
 
     /// <summary>
     /// Creates a new sampling point rule extracted from a knowledge document.
@@ -93,7 +93,23 @@ public sealed class SamplingPointRule : Entity
     /// <param name="extractedAtUtc">The UTC date and time when the rule was extracted.</param>
     /// <param name="extractionVersion">The version of the extraction logic.</param>
     /// <returns>A new instance of <see cref="SamplingPointRule"/>.</returns>
-    public static SamplingPointRule Create(
+    /// <summary>
+    /// Creates a new sampling point rule extracted from a knowledge document.
+    /// </summary>
+    /// <param name="documentId">The identifier of the source knowledge document.</param>
+    /// <param name="ruleType">The type of sampling point rule.</param>
+    /// <param name="description">The description of the rule.</param>
+    /// <param name="pollutantGroup">The applicable pollutant group, if specified.</param>
+    /// <param name="locationType">The applicable location type, if specified.</param>
+    /// <param name="sourceDocument">The title or identifier of the source regulatory document.</param>
+    /// <param name="annex">The annex containing the rule.</param>
+    /// <param name="section">The section containing the rule.</param>
+    /// <param name="point">The point containing the rule.</param>
+    /// <param name="additionalCondition">Additional conditions or clarifications, if specified.</param>
+    /// <param name="extractedAtUtc">The UTC date and time when the rule was extracted.</param>
+    /// <param name="extractionVersion">The version of the extraction logic.</param>
+    /// <returns>A result containing the new instance or an error.</returns>
+    public static Result<SamplingPointRule> Create(
         Guid documentId,
         string ruleType,
         string description,
@@ -105,9 +121,14 @@ public sealed class SamplingPointRule : Entity
         string point,
         string? additionalCondition,
         DateTime extractedAtUtc,
-         string extractionVersion)
+        string extractionVersion)
     {
-        return new SamplingPointRule
+        if (documentId == Guid.Empty)
+        {
+            return Result.Failure<SamplingPointRule>(Error.EmptyGuid());
+        }
+
+        return Result.Success(new SamplingPointRule
         {
             DocumentId = documentId,
             RuleType = ruleType,
@@ -121,6 +142,6 @@ public sealed class SamplingPointRule : Entity
             AdditionalCondition = additionalCondition,
             ExtractedAtUtc = extractedAtUtc,
             ExtractionVersion = extractionVersion
-        };
+        });
     }
 }

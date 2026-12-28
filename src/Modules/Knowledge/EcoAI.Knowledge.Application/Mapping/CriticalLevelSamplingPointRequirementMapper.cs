@@ -1,6 +1,4 @@
-﻿
-
-namespace EcoAI.Knowledge.Application.Mapping;
+﻿namespace EcoAI.Knowledge.Application.Mapping;
 
 /// <summary>
 /// Maps extracted critical level sampling point requirements to domain entities.
@@ -15,14 +13,17 @@ internal static class CriticalLevelSamplingPointRequirementMapper
     /// <param name="requirements">The extracted requirements.</param>
     /// <param name="documentId">The source knowledge document identifier.</param>
     /// <param name="extractedAtUtc">The UTC extraction timestamp.</param>
-    /// <returns>A collection of critical level sampling point requirement entities.</returns>
-    public static IReadOnlyCollection<CriticalLevelSamplingPointRequirement> Map(
+    /// <returns>A result containing the mapped entities or an error.</returns>
+    public static Result<IReadOnlyCollection<CriticalLevelSamplingPointRequirement>> Map(
         IEnumerable<ExtractedCriticalLevelSamplingPointRequirement> requirements,
         Guid documentId,
         DateTime extractedAtUtc)
     {
-        return requirements
-            .Select(requirement => CriticalLevelSamplingPointRequirement.Create(
+        var entities = new List<CriticalLevelSamplingPointRequirement>();
+
+        foreach (var requirement in requirements)
+        {
+            var result = CriticalLevelSamplingPointRequirement.Create(
                 documentId: documentId,
                 requirementType: requirement.RequirementType,
                 pollutantGroup: requirement.PollutantGroup,
@@ -35,7 +36,18 @@ internal static class CriticalLevelSamplingPointRequirementMapper
                 section: requirement.Section,
                 point: requirement.Point,
                 extractedAtUtc: extractedAtUtc,
-                extractionVersion: ExtractionVersion))
-            .ToList();
+                extractionVersion: ExtractionVersion);
+
+            if (result.IsFailure)
+            {
+                return Result.Failure<IReadOnlyCollection<CriticalLevelSamplingPointRequirement>>(
+                    result.Error);
+            }
+
+            entities.Add(result.Value);
+        }
+
+        return Result.Success<IReadOnlyCollection<CriticalLevelSamplingPointRequirement>>(
+            entities);
     }
 }

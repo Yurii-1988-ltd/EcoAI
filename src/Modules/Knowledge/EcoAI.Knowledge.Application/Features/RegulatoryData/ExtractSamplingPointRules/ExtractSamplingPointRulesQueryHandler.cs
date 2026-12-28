@@ -1,11 +1,4 @@
-﻿using EcoAI.Domain;
-using EcoAI.Knowledge.Application.Abstractions.Extraction;
-using EcoAI.Knowledge.Application.Abstractions.Persistence;
-using EcoAI.Knowledge.Application.Mapping;
-using EcoAI.Knowledge.Application.Features.RegulatoryData;
-using EcoAI.Shared.CQRS;
-
-namespace EcoAI.Knowledge.Application.Features.RegulatoryData.ExtractSamplingPointRules;
+﻿namespace EcoAI.Knowledge.Application.Features.RegulatoryData.ExtractSamplingPointRules;
 
 /// <summary>
 /// Handles requests to extract and persist qualitative sampling point rules
@@ -34,18 +27,14 @@ internal sealed class ExtractSamplingPointRulesQueryHandler(
 
         if (document is null)
         {
-            return Result<IReadOnlyCollection<ExtractedSamplingPointRule>>.Failure(
-                Error.NotFound(
-                    "Knowledge.DocumentNotFound",
-                    "Knowledge document was not found."));
+            return Result.Failure<IReadOnlyCollection<ExtractedSamplingPointRule>>(
+                KnowledgeErrors.Documents.NotFound);
         }
 
         if (string.IsNullOrWhiteSpace(document.Content))
         {
-            return Result<IReadOnlyCollection<ExtractedSamplingPointRule>>.Failure(
-                Error.Validation(
-                    "Knowledge.DocumentContentMissing",
-                    "Knowledge document does not contain extracted text."));
+            return Result.Failure<IReadOnlyCollection<ExtractedSamplingPointRule>>(
+                KnowledgeErrors.Documents.EmptyDocumentContent);
         }
 
         var rules = await samplingPointRuleExtractor.ExtractAsync(
@@ -57,15 +46,21 @@ internal sealed class ExtractSamplingPointRulesQueryHandler(
             document.Id,
             DateTime.UtcNow);
 
+        if (entities.IsFailure)
+        {
+            return Result.Failure<IReadOnlyCollection<ExtractedSamplingPointRule>>(
+                entities.Error);
+        }
+
         await samplingPointRuleRepository.DeleteByDocumentIdAsync(
             document.Id,
             cancellationToken);
 
-        samplingPointRuleRepository.AddRange(entities);
+        samplingPointRuleRepository.AddRange(entities.Value);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Result<IReadOnlyCollection<ExtractedSamplingPointRule>>.Success(
+        return Result.Success<IReadOnlyCollection<ExtractedSamplingPointRule>>(
             rules);
     }
 }

@@ -16,14 +16,17 @@ internal static class SamplingPointRuleMapper
     /// <param name="rules">The extracted rules.</param>
     /// <param name="documentId">The source document identifier.</param>
     /// <param name="extractedAtUtc">The UTC extraction timestamp.</param>
-    /// <returns>A collection of sampling point rule entities.</returns>
-    public static IReadOnlyCollection<SamplingPointRule> Map(
+    /// <returns>A result containing the mapped entities or an error.</returns>
+    public static Result<IReadOnlyCollection<SamplingPointRule>> Map(
         IEnumerable<ExtractedSamplingPointRule> rules,
         Guid documentId,
         DateTime extractedAtUtc)
     {
-        return rules
-            .Select(rule => SamplingPointRule.Create(
+        var entities = new List<SamplingPointRule>();
+
+        foreach (var rule in rules)
+        {
+            var result = SamplingPointRule.Create(
                 documentId: documentId,
                 ruleType: rule.RuleType,
                 description: rule.Description,
@@ -35,7 +38,17 @@ internal static class SamplingPointRuleMapper
                 point: rule.Point,
                 additionalCondition: rule.AdditionalCondition,
                 extractedAtUtc: extractedAtUtc,
-                extractionVersion: ExtractionVersion))
-            .ToList();
+                extractionVersion: ExtractionVersion);
+
+            if (result.IsFailure)
+            {
+                return Result.Failure<IReadOnlyCollection<SamplingPointRule>>(
+                    result.Error);
+            }
+
+            entities.Add(result.Value);
+        }
+
+        return Result.Success<IReadOnlyCollection<SamplingPointRule>>(entities);
     }
 }
